@@ -1,0 +1,930 @@
+{
+  "note": "Reviewer-authored retrieval aliases derived from Problem and registry ds/use; not implementation advice, not a second spec. Traditional Chinese and English; no exhaustive simplified Chinese or semantic matching claim.",
+  "rows": [
+    {
+      "number": 1,
+      "en": [
+        "rigid moving selection indicator"
+      ],
+      "zh-Hant": [
+        "選取指示器移動僵硬"
+      ]
+    },
+    {
+      "number": 2,
+      "en": [
+        "card exits abruptly"
+      ],
+      "zh-Hant": [
+        "卡片離場太突然"
+      ]
+    },
+    {
+      "number": 3,
+      "en": [
+        "awkward animation trajectory key poses"
+      ],
+      "zh-Hant": [
+        "動畫軌跡不自然 關鍵姿態"
+      ]
+    },
+    {
+      "number": 4,
+      "en": [
+        "contents stop together mechanically"
+      ],
+      "zh-Hant": [
+        "容器內容同時停下僵硬"
+      ]
+    },
+    {
+      "number": 5,
+      "en": [
+        "constant speed abrupt stop"
+      ],
+      "zh-Hant": [
+        "等速動畫起停突兀"
+      ]
+    },
+    {
+      "number": 6,
+      "en": [
+        "straight line floating action expansion"
+      ],
+      "zh-Hant": [
+        "快捷操作直線展開"
+      ]
+    },
+    {
+      "number": 7,
+      "en": [
+        "save success lacks completion cue"
+      ],
+      "zh-Hant": [
+        "儲存成功缺乏完成回饋"
+      ]
+    },
+    {
+      "number": 8,
+      "en": [
+        "slow tooltip appears"
+      ],
+      "zh-Hant": [
+        "提示泡泡出現太慢"
+      ]
+    },
+    {
+      "number": 9,
+      "en": [
+        "validation failure too subtle"
+      ],
+      "zh-Hant": [
+        "表單錯誤回饋不明顯"
+      ]
+    },
+    {
+      "number": 10,
+      "en": [
+        "selected card competing attention"
+      ],
+      "zh-Hant": [
+        "選中卡片焦點不清楚"
+      ]
+    },
+    {
+      "number": 11,
+      "en": [
+        "small tap target hard to tap"
+      ],
+      "zh-Hant": [
+        "觸控圖示太難點到"
+      ]
+    },
+    {
+      "number": 12,
+      "en": [
+        "frequent control far away hard to reach"
+      ],
+      "zh-Hant": [
+        "常用按鈕太遠難以觸及"
+      ]
+    },
+    {
+      "number": 13,
+      "en": [
+        "too many equally important choices contact picker"
+      ],
+      "zh-Hant": [
+        "選項太多 同級聯絡人難以決定"
+      ]
+    },
+    {
+      "number": 14,
+      "en": [
+        "search results take time nothing happens"
+      ],
+      "zh-Hant": [
+        "搜尋等待時看起來沒有反應"
+      ]
+    },
+    {
+      "number": 15,
+      "en": [
+        "repeated menu animation waiting"
+      ],
+      "zh-Hant": [
+        "常用選單反覆動畫等待"
+      ]
+    },
+    {
+      "number": 16,
+      "en": [
+        "flat card flip no perspective"
+      ],
+      "zh-Hant": [
+        "卡片翻面沒有立體透視"
+      ]
+    },
+    {
+      "number": 17,
+      "en": [
+        "download progress only changes label"
+      ],
+      "zh-Hant": [
+        "下載進度只改按鈕文字"
+      ]
+    },
+    {
+      "number": 18,
+      "en": [
+        "credit card numbers hard to scan"
+      ],
+      "zh-Hant": [
+        "信用卡號太長難以閱讀"
+      ]
+    },
+    {
+      "number": 19,
+      "en": [
+        "harmless date format rejected"
+      ],
+      "zh-Hant": [
+        "日期格式被不必要拒絕"
+      ]
+    },
+    {
+      "number": 20,
+      "en": [
+        "unfamiliar shopping cart location"
+      ],
+      "zh-Hant": [
+        "購物車位置不熟悉"
+      ]
+    },
+    {
+      "number": 21,
+      "en": [
+        "card unclear visual hierarchy"
+      ],
+      "zh-Hant": [
+        "卡片資訊層次不清楚"
+      ]
+    },
+    {
+      "number": 22,
+      "en": [
+        "form spacing field grouping"
+      ],
+      "zh-Hant": [
+        "表單欄位等距 分組不清"
+      ]
+    },
+    {
+      "number": 23,
+      "en": [
+        "recommended plan indistinguishable"
+      ],
+      "zh-Hant": [
+        "推薦方案不突出"
+      ]
+    },
+    {
+      "number": 24,
+      "en": [
+        "remaining unfinished tasks unclear"
+      ],
+      "zh-Hant": [
+        "未完成任務不清楚"
+      ]
+    },
+    {
+      "number": 25,
+      "en": [
+        "manual configuration safe defaults"
+      ],
+      "zh-Hant": [
+        "手動設定時區語言貨幣"
+      ]
+    },
+    {
+      "number": 26,
+      "en": [
+        "decorative 3d chart obscures data categories"
+      ],
+      "zh-Hant": [
+        "立體圖表裝飾 遮蔽資料類別"
+      ]
+    },
+    {
+      "number": 27,
+      "en": [
+        "important menu items buried"
+      ],
+      "zh-Hant": [
+        "重要選單項目埋在中間"
+      ]
+    },
+    {
+      "number": 28,
+      "en": [
+        "advanced form options overwhelm initial screen"
+      ],
+      "zh-Hant": [
+        "表單進階欄位全部展開"
+      ]
+    },
+    {
+      "number": 29,
+      "en": [
+        "related toolbar actions lack grouping"
+      ],
+      "zh-Hant": [
+        "工具列相關功能沒有分組"
+      ]
+    },
+    {
+      "number": 30,
+      "en": [
+        "remaining reward goal unclear"
+      ],
+      "zh-Hant": [
+        "集點獎勵還差多少"
+      ]
+    },
+    {
+      "number": 31,
+      "en": [
+        "inconsistent styles equivalent actions"
+      ],
+      "zh-Hant": [
+        "相同功能按鈕樣式不一致"
+      ]
+    },
+    {
+      "number": 32,
+      "en": [
+        "previous searches typing from memory"
+      ],
+      "zh-Hant": [
+        "搜尋歷史需要重新輸入"
+      ]
+    },
+    {
+      "number": 33,
+      "en": [
+        "rare tools compete with frequent tools"
+      ],
+      "zh-Hant": [
+        "常用工具與少用工具同樣突出"
+      ]
+    },
+    {
+      "number": 34,
+      "en": [
+        "landing page extra claims badges actions"
+      ],
+      "zh-Hant": [
+        "首頁標章賣點過多"
+      ]
+    },
+    {
+      "number": 35,
+      "en": [
+        "manual otp repeated entry"
+      ],
+      "zh-Hant": [
+        "驗證碼逐格手動輸入"
+      ]
+    },
+    {
+      "number": 36,
+      "en": [
+        "disconnected delivery milestones"
+      ],
+      "zh-Hant": [
+        "配送流程節點沒有連線"
+      ]
+    },
+    {
+      "number": 37,
+      "en": [
+        "blocking onboarding tutorial"
+      ],
+      "zh-Hant": [
+        "新手教學擋住操作"
+      ]
+    },
+    {
+      "number": 38,
+      "en": [
+        "chart legend forces repeated matching"
+      ],
+      "zh-Hant": [
+        "圖表一直要對照圖例"
+      ]
+    },
+    {
+      "number": 39,
+      "en": [
+        "routine reversible choice unnecessary selection"
+      ],
+      "zh-Hant": [
+        "低風險常用選項每次都要選"
+      ]
+    },
+    {
+      "number": 40,
+      "en": [
+        "payment completion unclear"
+      ],
+      "zh-Hant": [
+        "付款完成頁結果不清楚"
+      ]
+    },
+    {
+      "number": 41,
+      "en": [
+        "list detail forward back direction unclear"
+      ],
+      "zh-Hant": [
+        "列表詳情前進返回方向不清"
+      ]
+    },
+    {
+      "number": 42,
+      "en": [
+        "numbers overlap during tab transition"
+      ],
+      "zh-Hant": [
+        "分頁轉場數字重疊"
+      ]
+    },
+    {
+      "number": 43,
+      "en": [
+        "grid detail abrupt zoom relationship"
+      ],
+      "zh-Hant": [
+        "圖片詳情突然開啟"
+      ]
+    },
+    {
+      "number": 44,
+      "en": [
+        "shared image continuity lost"
+      ],
+      "zh-Hant": [
+        "列表詳情同一圖片連續性中斷"
+      ]
+    },
+    {
+      "number": 45,
+      "en": [
+        "temporary task feels like navigation"
+      ],
+      "zh-Hant": [
+        "短暫篩選工作像換頁"
+      ]
+    },
+    {
+      "number": 46,
+      "en": [
+        "theme change detached from trigger"
+      ],
+      "zh-Hant": [
+        "主題切換與觸發點無關"
+      ]
+    },
+    {
+      "number": 47,
+      "en": [
+        "stacked detail navigation depth unclear"
+      ],
+      "zh-Hant": [
+        "堆疊頁面層次不清"
+      ]
+    },
+    {
+      "number": 48,
+      "en": [
+        "dialog scales from zero"
+      ],
+      "zh-Hant": [
+        "小對話框從零縮放"
+      ]
+    },
+    {
+      "number": 49,
+      "en": [
+        "press feels unacknowledged"
+      ],
+      "zh-Hant": [
+        "按下按鈕沒有立即回饋"
+      ]
+    },
+    {
+      "number": 50,
+      "en": [
+        "wizard forward backward steps indistinguishable"
+      ],
+      "zh-Hant": [
+        "流程前進後退步驟分不清"
+      ]
+    },
+    {
+      "number": 51,
+      "en": [
+        "FAQ expansion jumps in height"
+      ],
+      "zh-Hant": [
+        "展開 FAQ 高度突然跳動"
+      ]
+    },
+    {
+      "number": 52,
+      "en": [
+        "theme switch mismatched colors"
+      ],
+      "zh-Hant": [
+        "主題切換瞬間色彩不一致"
+      ]
+    },
+    {
+      "number": 53,
+      "en": [
+        "tooltips wait on every neighboring tool"
+      ],
+      "zh-Hant": [
+        "相鄰工具提示每次都等待"
+      ]
+    },
+    {
+      "number": 54,
+      "en": [
+        "drag release ignores gesture velocity"
+      ],
+      "zh-Hant": [
+        "拖曳放手速度不連續"
+      ]
+    },
+    {
+      "number": 55,
+      "en": [
+        "drag past boundary abrupt stop"
+      ],
+      "zh-Hant": [
+        "拖曳超出邊界突然停止"
+      ]
+    },
+    {
+      "number": 56,
+      "en": [
+        "centered long paragraphs hard to read"
+      ],
+      "zh-Hant": [
+        "長段落置中難以閱讀"
+      ]
+    },
+    {
+      "number": 57,
+      "en": [
+        "button label too small relative to container"
+      ],
+      "zh-Hant": [
+        "按鈕文字相對容器太小"
+      ]
+    },
+    {
+      "number": 58,
+      "en": [
+        "heavy body text competes with headings"
+      ],
+      "zh-Hant": [
+        "內文太粗搶走標題焦點"
+      ]
+    },
+    {
+      "number": 59,
+      "en": [
+        "neutral surfaces disconnected from palette"
+      ],
+      "zh-Hant": [
+        "中性色背景與品牌色不協調"
+      ]
+    },
+    {
+      "number": 60,
+      "en": [
+        "delete beside save"
+      ],
+      "zh-Hant": [
+        "刪除與儲存按鈕太接近"
+      ]
+    },
+    {
+      "number": 61,
+      "en": [
+        "multiline headline loose line spacing"
+      ],
+      "zh-Hant": [
+        "多行標題行距太大"
+      ]
+    },
+    {
+      "number": 62,
+      "en": [
+        "dense single shadow obscures elevation"
+      ],
+      "zh-Hant": [
+        "陰影太重層次不清"
+      ]
+    },
+    {
+      "number": 63,
+      "en": [
+        "every English label title case"
+      ],
+      "zh-Hant": [
+        "英文介面每個單字首字母大寫"
+      ]
+    },
+    {
+      "number": 64,
+      "en": [
+        "colored panel text contrast"
+      ],
+      "zh-Hant": [
+        "有色背景文字對比不足"
+      ]
+    },
+    {
+      "number": 65,
+      "en": [
+        "mixed font sizes numeric baseline alignment"
+      ],
+      "zh-Hant": [
+        "大小數字基線未對齊"
+      ]
+    },
+    {
+      "number": 66,
+      "en": [
+        "label disappears after typing",
+        "no visible field label"
+      ],
+      "zh-Hant": [
+        "輸入後欄位標籤消失",
+        "表單欄位標籤"
+      ]
+    },
+    {
+      "number": 67,
+      "en": [
+        "unrelated hues in ordered data"
+      ],
+      "zh-Hant": [
+        "有序數據顏色沒有一致色相"
+      ]
+    },
+    {
+      "number": 68,
+      "en": [
+        "message text cramped side padding"
+      ],
+      "zh-Hant": [
+        "訊息文字左右太擠"
+      ]
+    },
+    {
+      "number": 69,
+      "en": [
+        "generic submit ok unclear consequence"
+      ],
+      "zh-Hant": [
+        "提交確定按鈕不清楚會做甚麼"
+      ]
+    },
+    {
+      "number": 70,
+      "en": [
+        "heading equally spaced adjacent sections"
+      ],
+      "zh-Hant": [
+        "標題上下等距歸屬不清"
+      ]
+    },
+    {
+      "number": 71,
+      "en": [
+        "dark mode accents too saturated"
+      ],
+      "zh-Hant": [
+        "深色模式色彩太飽和"
+      ]
+    },
+    {
+      "number": 72,
+      "en": [
+        "amount columns hard to compare"
+      ],
+      "zh-Hant": [
+        "金額欄位難以比較"
+      ]
+    },
+    {
+      "number": 73,
+      "en": [
+        "mixed text sizes awkward stack gap"
+      ],
+      "zh-Hant": [
+        "不同字級文字堆疊間距不自然"
+      ]
+    },
+    {
+      "number": 74,
+      "en": [
+        "empty list has no next action"
+      ],
+      "zh-Hant": [
+        "空清單沒有下一步"
+      ]
+    },
+    {
+      "number": 75,
+      "en": [
+        "landing primary action competes with navigation"
+      ],
+      "zh-Hant": [
+        "首頁主要行動與導航競爭"
+      ]
+    },
+    {
+      "number": 76,
+      "en": [
+        "dropdown slow start entry"
+      ],
+      "zh-Hant": [
+        "下拉選單進場起步太慢"
+      ]
+    },
+    {
+      "number": 77,
+      "en": [
+        "dropdown looks noninteractive"
+      ],
+      "zh-Hant": [
+        "下拉選單看起來不能操作"
+      ]
+    },
+    {
+      "number": 78,
+      "en": [
+        "dropdown clipped near bottom of viewport"
+      ],
+      "zh-Hant": [
+        "下拉選單底部被裁切"
+      ]
+    },
+    {
+      "number": 79,
+      "en": [
+        "dropdown cannot navigate with keyboard"
+      ],
+      "zh-Hant": [
+        "下拉選單不能用鍵盤操作"
+      ]
+    },
+    {
+      "number": 80,
+      "en": [
+        "long dropdown requires scrolling through options"
+      ],
+      "zh-Hant": [
+        "長選項清單一直捲動"
+      ]
+    },
+    {
+      "number": 81,
+      "en": [
+        "overlay expands from center not trigger"
+      ],
+      "zh-Hant": [
+        "選單展開與觸發位置無關"
+      ]
+    },
+    {
+      "number": 82,
+      "en": [
+        "simultaneous notifications obscure order"
+      ],
+      "zh-Hant": [
+        "通知同時出現順序不清"
+      ]
+    },
+    {
+      "number": 83,
+      "en": [
+        "modal closes while opening",
+        "overlay jumps when cancelled"
+      ],
+      "zh-Hant": [
+        "彈窗開啟中取消跳動"
+      ]
+    },
+    {
+      "number": 84,
+      "en": [
+        "card lift lacks depth cue"
+      ],
+      "zh-Hant": [
+        "卡片抬升沒有深度感"
+      ]
+    },
+    {
+      "number": 85,
+      "en": [
+        "each button has same right arrow",
+        "generic arrow on every button"
+      ],
+      "zh-Hant": [
+        "每個按鈕都有向右箭頭",
+        "按鈕圖示"
+      ]
+    },
+    {
+      "number": 86,
+      "en": [
+        "headline repeats eyebrow label"
+      ],
+      "zh-Hant": [
+        "標題與眉標重複"
+      ]
+    },
+    {
+      "number": 87,
+      "en": [
+        "same sparkle icon for unrelated functions"
+      ],
+      "zh-Hant": [
+        "不同功能重用星光圖示"
+      ]
+    },
+    {
+      "number": 88,
+      "en": [
+        "all content in cards",
+        "too many cards"
+      ],
+      "zh-Hant": [
+        "太多卡片",
+        "所有設定都有獨立卡片"
+      ]
+    },
+    {
+      "number": 89,
+      "en": [
+        "steady online status keeps pulsing"
+      ],
+      "zh-Hant": [
+        "穩定連線狀態一直脈動"
+      ]
+    },
+    {
+      "number": 90,
+      "en": [
+        "unverified marketing percentages"
+      ],
+      "zh-Hant": [
+        "沒有證據的成效百分比"
+      ]
+    },
+    {
+      "number": 91,
+      "en": [
+        "scroll content delayed reveal"
+      ],
+      "zh-Hant": [
+        "捲動時內容延遲出現"
+      ]
+    },
+    {
+      "number": 92,
+      "en": [
+        "glass refraction disconnected background"
+      ],
+      "zh-Hant": [
+        "玻璃折射與背景位置無關"
+      ]
+    },
+    {
+      "number": 93,
+      "en": [
+        "slider light changes only endpoints"
+      ],
+      "zh-Hant": [
+        "光色滑桿只在端點跳變"
+      ]
+    },
+    {
+      "number": 94,
+      "en": [
+        "fixed rim light ignores pointer"
+      ],
+      "zh-Hant": [
+        "邊緣高光不跟隨游標"
+      ]
+    },
+    {
+      "number": 95,
+      "en": [
+        "selected chart bar hard to identify"
+      ],
+      "zh-Hant": [
+        "選中圖表柱不突出"
+      ]
+    },
+    {
+      "number": 96,
+      "en": [
+        "radial control current value unclear"
+      ],
+      "zh-Hant": [
+        "環形控制目前數值不清楚"
+      ]
+    },
+    {
+      "number": 97,
+      "en": [
+        "scrubbing indicator detached from chart"
+      ],
+      "zh-Hant": [
+        "曲線探查指示點離開曲線"
+      ]
+    },
+    {
+      "number": 98,
+      "en": [
+        "media animation continues while playback paused"
+      ],
+      "zh-Hant": [
+        "暫停音樂唱片仍在轉"
+      ]
+    },
+    {
+      "number": 99,
+      "en": [
+        "liquid progress obscures numeric value"
+      ],
+      "zh-Hant": [
+        "液位進度遮蔽數字"
+      ]
+    },
+    {
+      "number": 100,
+      "en": [
+        "create button looks like navigation tab"
+      ],
+      "zh-Hant": [
+        "中央新增按鈕像分頁"
+      ]
+    },
+    {
+      "number": 101,
+      "en": [
+        "global tools mixed with primary destinations"
+      ],
+      "zh-Hant": [
+        "主要分頁與全域功能混在一起"
+      ]
+    },
+    {
+      "number": 102,
+      "en": [
+        "tab indicator delays actual selection"
+      ],
+      "zh-Hant": [
+        "分頁指示線延遲選取"
+      ]
+    }
+  ]
+}

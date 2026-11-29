@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aesthetic-usability effect — 美感易用性效應</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center;
+    background: #F5F4EF; font-family: system-ui, -apple-system, sans-serif;
+    padding: 16px;
+  }
+  .card { position: relative; background: #fff; border-radius: 16px; padding: 16px 22px 20px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.15); max-width: 100%; }
+  .panels { display: flex; gap: 14px; justify-content: center; }
+  .panel { flex: 1 1 300px; max-width: 310px; min-width: 0; height: 190px; border-radius: 10px;
+    position: relative; overflow: hidden; background: #F5F4EF radial-gradient(#E3E1D6 1px, transparent 1px) 0 0/12px 12px; display: grid; place-items: center; }
+  .panel > h2 { position: absolute; top: 10px; left: 14px; margin: 0; font-size: 13px; color: #1c1c1c; }
+  .panel > p  { position: absolute; top: 26px; left: 14px; margin: 0; font-size: 10px; color: #6B6759; }
+
+  /* Standalone mobile: vertical, flex-basis must not inflate panel height */
+  @media (max-width: 640px) {
+    body { padding: 12px; }
+    .panels { flex-direction: column; align-items: center; }
+    .panel { flex: 0 0 auto; width: 100%; max-width: 340px; height: 190px; }
+  }
+
+  /* Embedded mode: fixed Gallery contract 678x226, horizontal panels */
+  body.embed { padding: 0; min-height: 0; display: block; }
+  body.embed .card { width: 678px; height: 226px; padding: 16px 22px 20px;
+    border-radius: 0; box-shadow: none; max-width: none; }
+  body.embed .panels { flex-wrap: nowrap; justify-content: flex-start; }
+  body.embed .panel { flex: 0 0 310px; width: 310px; max-width: none; }
+
+  /* 訂單卡片 */
+  .order {
+    width: 200px; background: #fff; border: 1px solid #E3E1D6; border-radius: 4px;
+    padding: 12px 14px; box-shadow: 0 2px 8px rgba(0,0,0,.06);
+  }
+  .order .title { font-size: 13px; font-weight: 400; color: #6B6759; margin: 0 0 2px; }
+  .order .sub { font-size: 10.5px; color: #A9A69C; margin: 0 0 10px; }
+  .order .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 80px; height: 26px; border: 0; border-radius: 4px; background: #9AA0A6;
+    color: #fff; font-size: 10.5px; font-weight: 600; cursor: pointer;
+    white-space: nowrap; overflow: visible;
+  }
+
+  /* Before 面板：靜態未打磨狀態 */
+  .before .order { border-radius: 4px; }
+  .before .order .title { font-weight: 400; color: #6B6759; }
+  .before .order .btn { width: 80px; background: #9AA0A6; }
+
+  /* After 面板：動畫 循環 1200ms */
+  .run .after .order.anim { animation: polish 1200ms infinite; }
+  .run .after .order.anim .title { animation: polishTitle 1200ms infinite; }
+  .run .after .order.anim .btn { animation: polishBtn 1200ms infinite; }
+
+  @keyframes polish {
+    0%, 16.7%   { border-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,.06); animation-timing-function: cubic-bezier(0,0,0.2,1); }
+    40%, 75%    { border-radius: 12px; box-shadow: 0 6px 16px rgba(0,0,0,.10); }
+    91.7%, 100% { border-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+  }
+  @keyframes polishTitle {
+    0%, 16.7%   { font-weight: 400; color: #6B6759; animation-timing-function: cubic-bezier(0,0,0.2,1); }
+    40%, 75%    { font-weight: 700; color: #1C1C1C; }
+    91.7%, 100% { font-weight: 400; color: #6B6759; }
+  }
+  @keyframes polishBtn {
+    0%, 16.7%   { width: 80px; background: #9AA0A6; animation-timing-function: cubic-bezier(0,0,0.2,1); }
+    40%, 75%    { width: 140px; background: #285AC7; }
+    91.7%, 100% { width: 80px; background: #9AA0A6; }
+  }
+  #stage .anim { animation-delay: var(--ph, 0ms); }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="panels" id="stage">
+      <section class="panel before">
+        <h2>Before</h2><p>未打磨</p>
+        <div class="order">
+          <p class="title">Order #1042</p>
+          <p class="sub">2 items · $24.00</p>
+          <button class="btn">Track package</button>
+        </div>
+      </section>
+      <section class="panel after">
+        <h2>After</h2><p>美感打磨</p>
+        <div class="order anim" style="--ph:0ms">
+          <p class="title anim" style="--ph:0ms">Order #1042</p>
+          <p class="sub">2 items · $24.00</p>
+          <button class="btn anim" style="--ph:0ms">Track package</button>
+        </div>
+      </section>
+    </div>
+  </div>
+  <script>
+    const q = new URLSearchParams(location.search);
+    if (q.has('embed')) document.body.classList.add('embed');
+
+    const stage = document.getElementById('stage');
+    function run() {
+      stage.classList.remove('run');
+      void stage.offsetWidth;
+      stage.classList.add('run');
+    }
+    run();
+
+    if (q.has('t')) {
+      const delay = -Number(q.get('t'));
+      const paused = q.has('pause') ? 'paused' : 'running';
+      document.querySelectorAll('.anim').forEach(el => {
+        el.style.animationDelay = `calc(${delay}ms + var(--ph, 0ms))`;
+        el.style.animationPlayState = paused;
+      });
+    }
+  </script>
+</body>
+</html>

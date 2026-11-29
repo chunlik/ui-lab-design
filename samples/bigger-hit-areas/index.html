@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bigger Hit Areas — 可點範圍可以比看起來大</title>
+<style>
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center;
+    background: #F5F4EF; font-family: system-ui, -apple-system, sans-serif;
+  }
+  .card {
+    position: relative;
+    background: #fff; border-radius: 16px; padding: 16px 22px 20px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.4);
+  }
+  .panels { display: flex; gap: 14px; }
+  .panel { width: 310px; height: 190px; border-radius: 10px; position: relative; overflow: hidden;
+    background: #F5F4EF;
+    background-image: radial-gradient(#E3E1D6 1px, transparent 1px);
+    background-size: 12px 12px; }
+  .panel h2 { margin: 12px 14px 0; font-size: 14px; color: #1c1c1c; }
+  .panel p  { margin: 2px 14px 0; font-size: 11px; color: #6B6759; }
+  .zone { position: absolute; left: 50%; top: 44%; translate: -50% -50%; display: grid; place-items: center; }
+  .zone.small { width: 34px; height: 34px; }
+  .zone.big { width: 56px; height: 56px; }
+  .zone .dash { position: absolute; inset: 0; border: 1.5px dashed #C96F6F; border-radius: 6px; opacity: 0; }
+  /* fill/stroke 放在 svg 上(可繼承),path 不掛樣式 → pause hook 凍 svg 就連帶凍 path */
+  .heart { width: 32px; height: 32px; fill: none; stroke: #1c1c1c; stroke-width: 2; }
+  .hitmiss { position: absolute; left: calc(50% + 40px); top: 44%; translate: 0 -50%;
+    font-size: 12px; font-weight: 700; color: #C4453A; opacity: 0; }
+  .tap {
+    position: absolute; width: 64px; height: 64px; border-radius: 50%;
+    background: rgba(140,138,128,.28); translate: -50% -50%; left: calc(50% + 70px); top: calc(44% + 12px);
+  }
+  .zoneinfo { position: absolute; bottom: 12px; width: 100%; text-align: center;
+    font-family: ui-monospace, monospace; font-size: 11px; color: #6a6a64; }
+
+  /* 1600ms 循環:0–9.4% hold → 9.4–28% 點擊圈靠近(300ms)→ 31.25% 點擊結果 → hold → 重置 */
+  .run .tap.anim { animation: approach 1600ms infinite; }
+  .run .miss.anim { animation: miss 1600ms infinite; }
+  .run .heart.big.anim { animation: pop 1600ms infinite, fill 1600ms infinite; }
+  .run .zone.big .dash.anim { animation: dash 1600ms infinite; }
+  @keyframes approach {
+    0%, 9.4%     { left: calc(50% + 70px); top: calc(44% + 12px); animation-timing-function: cubic-bezier(.22,1,.36,1); }
+    28%, 91%     { left: calc(50% + 22px); top: calc(44% + 4px); }
+    92%, 100%    { left: calc(50% + 70px); top: calc(44% + 12px); }
+  }
+  @keyframes miss {
+    0%, 31.25%   { opacity: 0; }
+    38%, 91%     { opacity: 1; }
+    92%, 100%    { opacity: 0; }
+  }
+  @keyframes fill {
+    0%, 31.25%   { fill: none; stroke: #1c1c1c; }
+    34%, 91%     { fill: #E5486D; stroke: #E5486D; }
+    92%, 100%    { fill: none; stroke: #1c1c1c; }
+  }
+  @keyframes pop {
+    0%, 31.25%   { transform: scale(1); }
+    38%          { transform: scale(1.15); }
+    44%, 91%     { transform: scale(1); }
+    92%, 100%    { transform: scale(1); }
+  }
+  @keyframes dash {
+    0%, 31.25%   { opacity: 0; }
+    34%, 44%     { opacity: 1; }
+    50%, 91%     { opacity: 0; }
+    92%, 100%    { opacity: 0; }
+  }
+
+
+/* Phase 3 — narrow standalone only; no effect on embed or desktop. */
+html.legacy-mobile body { box-sizing: border-box; padding: 8px; grid-template-columns: minmax(0, 1fr); }
+html.legacy-mobile .card { width: max-content; }
+html.legacy-mobile .panels { flex-direction: column; }
+html.legacy-mobile .pose-legend { display: block; }
+.pose-legend { display: none; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="panels" id="stage">
+      <section class="panel">
+        <h2>Before</h2><p>24 × 24</p>
+        <div class="zone small">
+          <svg class="heart" viewBox="0 0 24 24"><path d="M12 21C7 16.5 3 13 3 8.8 3 5.9 5.2 4 7.7 4c1.7 0 3.3.9 4.3 2.3C13 4.9 14.6 4 16.3 4 18.8 4 21 5.9 21 8.8c0 4.2-4 7.7-9 12.2z"/></svg>
+        </div>
+        <div class="hitmiss miss anim">missed</div>
+        <div class="tap anim"></div>
+        <div class="zoneinfo">hit area 24 × 24</div>
+      </section>
+      <section class="panel">
+        <h2>After</h2><p>44 × 44</p>
+        <div class="zone big">
+          <div class="dash anim"></div>
+          <svg class="heart big pop anim" viewBox="0 0 24 24"><path d="M12 21C7 16.5 3 13 3 8.8 3 5.9 5.2 4 7.7 4c1.7 0 3.3.9 4.3 2.3C13 4.9 14.6 4 16.3 4 18.8 4 21 5.9 21 8.8c0 4.2-4 7.7-9 12.2z"/></svg>
+        </div>
+        <div class="tap anim"></div>
+        <div class="zoneinfo">hit area 44 × 44</div>
+      </section>
+    </div>
+  </div>
+  <script>
+    const stage = document.getElementById('stage');
+    function run() {
+      stage.classList.remove('run');
+      void stage.offsetWidth;
+      stage.classList.add('run');
+    }
+    run();
+
+    const q = new URLSearchParams(location.search);
+    if (q.has('t')) {
+      const delay = -Number(q.get('t'));
+      const paused = q.has('pause') ? 'paused' : 'running';
+      document.querySelectorAll('.anim').forEach(el => {
+        el.style.animationDelay = delay + 'ms';
+        el.style.animationPlayState = paused;
+      });
+    }
+  </script>
+
+<script>
+/* Phase 3 — narrow standalone fit; embed and desktop keep original geometry. */
+(() => {
+  const params = new URLSearchParams(location.search);
+  if (params.get('embed') === '1') return;
+  const card = document.querySelector('.card');
+  if (!card) return;
+  const root = document.documentElement;
+  const narrow = matchMedia('(max-width: 677px)');
+  const single = document.querySelectorAll('.panel').length === 1;
+  const naturalWidth = single ? 678 : 354;
+  function fitLegacyMobile() {
+    root.classList.toggle('legacy-mobile', narrow.matches);
+    if (!narrow.matches) { card.style.removeProperty('zoom'); return; }
+    const available = root.clientWidth - 16;
+    if (available <= 0) return;
+    card.style.zoom = String(Math.min(1, available / naturalWidth));
+  }
+  window.addEventListener('resize', fitLegacyMobile);
+  fitLegacyMobile();
+})();
+</script>
+</body>
+</html>

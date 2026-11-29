@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cognitive load — 認知負荷</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center;
+    background: #F5F4EF; font-family: system-ui, -apple-system, sans-serif;
+    padding: 16px;
+  }
+  .card { position: relative; background: #fff; border-radius: 16px; padding: 16px 22px 20px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.15); max-width: 100%; width: 678px; }
+  .panels { display: flex; gap: 14px; justify-content: center; }
+  .panel { flex: 1 1 300px; max-width: 310px; min-width: 0; height: 190px; border-radius: 10px;
+    position: relative; overflow: hidden; background: #F5F4EF radial-gradient(#E3E1D6 1px, transparent 1px) 0 0/12px 12px; }
+  .panel > h2 { position: absolute; top: 10px; left: 14px; margin: 0; font-size: 13px; color: #1c1c1c; z-index: 2; }
+  .panel > p  { position: absolute; top: 26px; left: 14px; margin: 0; font-size: 10px; color: #6B6759; z-index: 2; }
+  
+
+  .stage { position: absolute; left: 0; right: 0; top: 38px; bottom: 4px; display: grid; place-items: center; }
+
+  .chart-card { width: 232px; height: 132px; background: #fff; border: 1px solid #E3E1D6;
+    border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,.05); overflow: hidden; }
+  .chart-card svg { display: block; width: 100%; height: 100%;
+    font-family: system-ui, -apple-system, sans-serif; }
+  .legend { opacity: 1; fill: #1C1C1C; }
+  .direct { opacity: 0; }
+
+  /* 循環 1800ms：0–400ms 底部圖例、400–550ms 圖例淡出、550–700ms 端點標籤淡入、
+     700–1400ms 直接標示、1400–1500ms 端點淡出、1500–1600ms 圖例淡入、1600–1800ms 初始 */
+  .run .after .legend.anim { animation: legendOut 1800ms infinite; }
+  .run .after .direct.anim { animation: directIn 1800ms infinite; }
+  @keyframes legendOut {
+    0%, 22.222222% { opacity: 1; animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    30.555556% { opacity: 0; }
+    83.333333% { opacity: 0; animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    88.888889%, 100% { opacity: 1; }
+  }
+  @keyframes directIn {
+    0%, 30.555556% { opacity: 0; animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    38.888889% { opacity: 1; }
+    77.777778% { opacity: 1; animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    83.333333%, 100% { opacity: 0; }
+  }
+
+  @media (max-width: 640px) {
+    body { padding: 12px; }
+    .card { width: 100%; max-width: 384px; }
+    .panels { flex-direction: column; align-items: center; }
+    .panel { flex: 0 0 auto; width: 100%; max-width: 340px; height: 190px; }
+  }
+  body.embed { padding: 0; min-height: 0; display: block; }
+  body.embed .card { width: 678px; height: 226px; padding: 16px 22px 20px;
+    border-radius: 0; box-shadow: none; max-width: none; }
+  body.embed .panels { flex-wrap: nowrap; justify-content: flex-start; }
+  body.embed .panel { flex: 0 0 310px; width: 310px; max-width: none; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="panels" id="stage">
+      <section class="panel before">
+        <h2>Before</h2><p>底部圖例</p>
+        <div class="stage"><div class="chart-card"><svg viewBox="0 0 232 132" xmlns="http://www.w3.org/2000/svg">
+          <g stroke="#E8E6DE" stroke-width="1"><path d="M12 16H220 M12 42H220 M12 68H220 M12 94H220"/></g>
+          <g fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path class="series web" d="M12 66 L38 58 L64 54 L90 46 L116 38 L142 30 L170 21" stroke="#4567BA"/>
+            <path class="series ios" d="M12 47 L38 51 L64 44 L90 49 L116 47 L142 45 L170 49" stroke="#1C1C1C"/>
+            <path class="series android" d="M12 76 L38 71 L64 74 L90 70 L116 72 L142 74 L170 76" stroke="#91959A"/>
+          </g>
+          <circle cx="170" cy="21" r="2.5" fill="#4567BA"/><circle cx="170" cy="49" r="2.5" fill="#1C1C1C"/><circle cx="170" cy="76" r="2.5" fill="#91959A"/>
+          <g class="legend" font-size="10"><rect x="24" y="109" width="7" height="7" fill="#4567BA"/><text x="35" y="116">Web</text><rect x="80" y="109" width="7" height="7" fill="#1C1C1C"/><text x="91" y="116">iOS</text><rect x="128" y="109" width="7" height="7" fill="#91959A"/><text x="139" y="116">Android</text></g>
+        </svg></div></div>
+      </section>
+      <section class="panel after">
+        <h2>After</h2><p>直接標示</p>
+        <div class="stage"><div class="chart-card"><svg viewBox="0 0 232 132" xmlns="http://www.w3.org/2000/svg">
+          <g stroke="#E8E6DE" stroke-width="1"><path d="M12 16H220 M12 42H220 M12 68H220 M12 94H220"/></g>
+          <g fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path class="series web" d="M12 66 L38 58 L64 54 L90 46 L116 38 L142 30 L170 21" stroke="#4567BA"/>
+            <path class="series ios" d="M12 47 L38 51 L64 44 L90 49 L116 47 L142 45 L170 49" stroke="#1C1C1C"/>
+            <path class="series android" d="M12 76 L38 71 L64 74 L90 70 L116 72 L142 74 L170 76" stroke="#91959A"/>
+          </g>
+          <circle cx="170" cy="21" r="2.5" fill="#4567BA"/><circle cx="170" cy="49" r="2.5" fill="#1C1C1C"/><circle cx="170" cy="76" r="2.5" fill="#91959A"/>
+          <g class="legend anim" font-size="10"><rect x="24" y="109" width="7" height="7" fill="#4567BA"/><text x="35" y="116">Web</text><rect x="80" y="109" width="7" height="7" fill="#1C1C1C"/><text x="91" y="116">iOS</text><rect x="128" y="109" width="7" height="7" fill="#91959A"/><text x="139" y="116">Android</text></g>
+          <g class="direct anim" font-size="10" font-weight="600"><text x="177" y="24" fill="#4567BA">Web</text><text x="177" y="52" fill="#1C1C1C">iOS</text><text x="177" y="79" fill="#64686C">Android</text></g>
+        </svg></div></div>
+      </section>
+    </div>
+  </div>
+  <script>
+    const q = new URLSearchParams(location.search);
+    if (q.has('embed')) document.body.classList.add('embed');
+    const stage = document.getElementById('stage');
+    stage.classList.add('run');
+    if (q.has('t')) {
+      const t = Number(q.get('t'));
+      if (Number.isFinite(t) && t >= 0) {
+        document.querySelectorAll('.anim').forEach(el => {
+          el.style.animationDelay = `${-t}ms`;
+          el.style.animationPlayState = q.has('pause') ? 'paused' : 'running';
+        });
+      }
+    }
+  </script>
+</body>
+</html>

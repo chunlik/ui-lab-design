@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pose to Pose — 設關鍵姿態,讓中間自己補</title>
+<style>
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center;
+    background: #F5F4EF; font-family: system-ui, -apple-system, sans-serif;
+  }
+  .card {
+    position: relative;
+    background: #fff; border-radius: 16px; padding: 16px 22px 20px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.4);
+  }
+  .panel {
+    width: 634px; height: 190px; border-radius: 10px; position: relative; overflow: hidden;
+    background: #F5F4EF;
+    background-image: radial-gradient(#E3E1D6 1px, transparent 1px);
+    background-size: 12px 12px;
+  }
+  .pose {
+    position: absolute; width: 26px; height: 26px; border: 1.5px dashed #C9C7BC; border-radius: 7px;
+    background: #F5F4EF;
+  }
+  .pose small {
+    position: absolute; top: 30px; left: 50%; translate: -50% 0;
+    font-size: 10px; color: #6B6759; white-space: nowrap;
+  }
+  .ghost {
+    position: absolute; width: 22px; height: 22px; border-radius: 6px;
+    background: #F0A05A; opacity: 0;
+  }
+  .ball {
+    position: absolute; width: 22px; height: 22px; border-radius: 6px;
+    background: #EE8B47; box-shadow: 0 2px 6px rgba(0,0,0,.15);
+    offset-path: path("M 59 83 Q 264 13 494 85"); /* 構圖下移 40px:原 Key pose 框被上緣裁掉 */
+    offset-rotate: 0deg;
+    offset-distance: 0%;
+  }
+  /* 1400ms 循環:0–7% hold → 7–43% 走弧線(500ms)→ 92% 前結果保持(球停 End、
+     鬼影衰減為 0.18 常駐殘影,hold 段不裸)→ 96% 淡出、97% 隱形回 Start、100% 淡入,進度條收回 = 重置原因 */
+  .run .ball.anim  { animation: travel 1400ms infinite; }
+  .run .ghost.anim { animation: ghost 1400ms infinite; }
+  @keyframes travel {
+    0%, 7%        { offset-distance: 0%; opacity: 1; animation-timing-function: cubic-bezier(.45,.05,.55,.95); }
+    43%, 92%      { offset-distance: 100%; opacity: 1; }
+    96%           { offset-distance: 100%; opacity: 0; }
+    97%           { offset-distance: 0%; opacity: 0; }
+    100%          { offset-distance: 0%; opacity: 1; }
+  }
+  @keyframes ghost {
+    0%, 2%        { opacity: 0; }
+    10%           { opacity: .45; }
+    48%, 92%      { opacity: .18; }
+    96%, 100%     { opacity: 0; }
+  }
+  .track {
+    position: absolute; left: 42px; right: 42px; bottom: 22px; height: 2px; background: #D9D7D0;
+  }
+  .track i { /* 0 / 250 / 500ms 刻度點 */
+    position: absolute; top: -3px; width: 8px; height: 8px; border-radius: 50%;
+    background: #1c1c1c;
+  }
+  .track i:nth-child(1) { left: 0; }
+  .track i:nth-child(2) { left: calc(50% - 4px); }
+  .track i:nth-child(3) { right: 0; }
+  .track small {
+    position: absolute; top: 8px; font-size: 11px; color: #6B6759; translate: -50% 0;
+  }
+  .track .p1 { left: 0; } .track .p2 { left: 50%; } .track .p3 { left: 100%; }
+  .progress {
+    position: absolute; left: 0; top: 0; height: 100%; width: 0;
+    background: #EE8B47; border-radius: 2px;
+  }
+  .run .progress.anim { animation: prog 1400ms infinite; }
+  @keyframes prog {
+    0%, 7%   { width: 0; animation-timing-function: cubic-bezier(.45,.05,.55,.95); }
+    43%, 92% { width: 100%; }
+    96%, 100% { width: 0; }
+  }
+  /* --ph 交錯在 live 模式生效;#stage(1,1,0)壓過 .run .ghost.anim(0,3,0),放最後 */
+  #stage .anim { animation-delay: var(--ph, 0ms); }
+
+
+/* Phase 3 — narrow standalone only; no effect on embed or desktop. */
+html.legacy-mobile body { box-sizing: border-box; padding: 8px; grid-template-columns: minmax(0, 1fr); }
+html.legacy-mobile .card { width: max-content; }
+html.legacy-mobile .panels { flex-direction: column; }
+html.legacy-mobile .pose-legend { display: block; }
+.pose-legend { display: none; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="panel" id="stage">
+      <div class="pose" style="left:46px; top:70px"><small>Start</small></div>
+      <div class="pose" style="left:251px; top:35px"><small>Key pose</small></div>
+      <div class="pose" style="left:481px; top:72px"><small>End</small></div>
+      <!-- 鬼影由 JS 沿弧線生成 20 點(下方 buildGhosts) -->
+      <div class="ball anim"></div>
+      <div class="track">
+        <i></i><i></i><i></i>
+        <small class="p1">0ms</small><small class="p2">250ms</small><small class="p3">500ms</small>
+        <div class="progress anim"></div>
+      </div>
+  <p class="pose-legend" style="font-size:13px;color:#6B6759;text-align:center;margin:10px 0 0">Start → Key pose → End<br>路徑刻度：0 / 250 / 500 ms（非完整展示循環）</p>
+
+    </div>
+  </div>
+  <script>
+    // 鬼影第二段弧線後半(End 前補齊,共 20 點);上方僅列前 14,餘下由 JS 補
+    // 簡化:直接在 JS 生成全部鬼影,避免手寫座標
+    (function buildGhosts() {
+      const stage = document.getElementById('stage');
+      // 二次貝塞爾 B(t) = (1-t)^2 P0 + 2(1-t)t C + t^2 P2
+      const P0 = [59, 83], C = [264, 13], P2 = [494, 85]; /* 與 path 完全一致 */
+      for (let i = 0; i < 20; i++) {
+        const t = i / 19;
+        const x = (1-t)**2*P0[0] + 2*(1-t)*t*C[0] + t*t*P2[0];
+        const y = (1-t)**2*P0[1] + 2*(1-t)*t*C[1] + t*t*P2[1];
+        const g = document.createElement('div');
+        g.className = 'ghost anim';
+        g.style.left = (x - 11) + 'px';
+        g.style.top = (y - 11) + 'px';
+        g.style.setProperty('--ph', (i * 25) + 'ms'); // 交錯相位,pause hook 保留
+        stage.insertBefore(g, stage.querySelector('.ball'));
+      }
+    })();
+
+    const stage = document.getElementById('stage');
+    function run() {
+      stage.classList.remove('run');
+      void stage.offsetWidth;
+      stage.classList.add('run');
+    }
+    run();
+
+    // 對幀驗證:?t=毫秒(&pause=1)凍結在指定時間點
+    const q = new URLSearchParams(location.search);
+    if (q.has('t')) {
+      const delay = -Number(q.get('t'));
+      const paused = q.has('pause') ? 'paused' : 'running';
+      document.querySelectorAll('.anim').forEach(el => {
+        el.style.animationDelay = `calc(${delay}ms + var(--ph, 0ms))`;
+        el.style.animationPlayState = paused;
+      });
+    }
+  </script>
+
+<script>
+/* Phase 3 — narrow standalone fit; embed and desktop keep original geometry. */
+(() => {
+  const params = new URLSearchParams(location.search);
+  if (params.get('embed') === '1') return;
+  const card = document.querySelector('.card');
+  if (!card) return;
+  const root = document.documentElement;
+  const narrow = matchMedia('(max-width: 677px)');
+  const single = document.querySelectorAll('.panel').length === 1;
+  const naturalWidth = single ? 678 : 354;
+  function fitLegacyMobile() {
+    root.classList.toggle('legacy-mobile', narrow.matches);
+    if (!narrow.matches) { card.style.removeProperty('zoom'); return; }
+    const available = root.clientWidth - 16;
+    if (available <= 0) return;
+    card.style.zoom = String(Math.min(1, available / naturalWidth));
+  }
+  window.addEventListener('resize', fitLegacyMobile);
+  fitLegacyMobile();
+})();
+</script>
+</body>
+</html>

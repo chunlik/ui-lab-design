@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Law of proximity — 鄰近法則</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center;
+    background: #F5F4EF; font-family: system-ui, -apple-system, sans-serif;
+    padding: 16px;
+  }
+  .card { position: relative; background: #fff; border-radius: 16px; padding: 16px 22px 20px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.15); max-width: 100%; width: 678px; }
+  .panels { display: flex; gap: 14px; justify-content: center; }
+  .panel { flex: 1 1 300px; max-width: 310px; min-width: 0; height: 190px; border-radius: 10px;
+    position: relative; overflow: hidden; background: #F5F4EF radial-gradient(#E3E1D6 1px, transparent 1px) 0 0/12px 12px; }
+  .panel > h2 { position: absolute; top: 10px; left: 14px; margin: 0; font-size: 13px; color: #1c1c1c; z-index: 2; }
+  .panel > p  { position: absolute; top: 26px; left: 14px; margin: 0; font-size: 10px; color: #6B6759; z-index: 2; }
+  
+
+  /* 面板內容區：固定在標題下方，避免與 h2 / p 重疊 */
+  .stage { position: absolute; left: 0; right: 0; top: 38px; bottom: 4px; display: grid; place-items: center; }
+
+  .form { position: relative; width: 178px; display: flex; flex-direction: column; gap: 5px; z-index: 1; }
+  .field { height: 16px; border: 1px solid #D9D5C9; border-radius: 3px; background: #fff;
+    box-shadow: 0 1px 1px rgba(0,0,0,.03); color: #8C887B; font-size: 7.5px;
+    line-height: 14px; padding: 0 6px; white-space: nowrap; }
+  .field.group-start { margin-top: 0; }
+  .after .field { --group-offset: -7px; }
+  .after .field:nth-child(n+4) { --group-offset: 7px; }
+
+  /* 循環 1600ms：0–400ms 等距、400–600ms 分組、600–1360ms 停留、1360–1560ms 還原、1560–1600ms 初始
+     用 transform 讓前三/後三各位移 7px，不改 layout reflow；表單高度固定 121px。 */
+  .run .after .field.anim { animation: groupOffset 1600ms infinite; }
+  @keyframes groupOffset {
+    0%, 25%  { transform: translateY(0); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+    37.5%, 85% { transform: translateY(var(--group-offset)); animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); }
+    97.5%, 100% { transform: translateY(0); }
+  }
+
+  /* Standalone mobile: vertical, flex-basis must not inflate panel height */
+  @media (max-width: 640px) {
+    body { padding: 12px; }
+    .card { width: 100%; max-width: 384px; }
+    .panels { flex-direction: column; align-items: center; }
+    .panel { flex: 0 0 auto; width: 100%; max-width: 340px; height: 190px; }
+  }
+
+  /* Embedded mode: fixed Gallery contract 678x226, horizontal panels */
+  body.embed { padding: 0; min-height: 0; display: block; }
+  body.embed .card { width: 678px; height: 226px; padding: 16px 22px 20px;
+    border-radius: 0; box-shadow: none; max-width: none; }
+  body.embed .panels { flex-wrap: nowrap; justify-content: flex-start; }
+  body.embed .panel { flex: 0 0 310px; width: 310px; max-width: none; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="panels" id="stage">
+      <section class="panel before">
+        <h2>Before</h2><p>六欄等距</p>
+        <div class="stage"><div class="form">
+          <div class="field">Full name</div>
+          <div class="field">Email</div>
+          <div class="field">Phone</div>
+          <div class="field">Street address</div>
+          <div class="field">City</div>
+          <div class="field">ZIP code</div>
+        </div></div>
+      </section>
+      <section class="panel after">
+        <h2>After</h2><p>3 + 3 分成兩組</p>
+        <div class="stage"><div class="form">
+          <div class="field anim">Full name</div>
+          <div class="field anim">Email</div>
+          <div class="field anim">Phone</div>
+          <div class="field group-start anim">Street address</div>
+          <div class="field anim">City</div>
+          <div class="field anim">ZIP code</div>
+        </div></div>
+      </section>
+    </div>
+  </div>
+  <script>
+    const q = new URLSearchParams(location.search);
+    if (q.has('embed')) document.body.classList.add('embed');
+
+    const stage = document.getElementById('stage');
+    function run() {
+      stage.classList.remove('run');
+      void stage.offsetWidth;
+      stage.classList.add('run');
+    }
+    run();
+
+    if (q.has('t')) {
+      const delay = -Number(q.get('t'));
+      const paused = q.has('pause') ? 'paused' : 'running';
+      document.querySelectorAll('.anim').forEach(el => {
+        el.style.animationDelay = `${delay}ms`;
+        el.style.animationPlayState = paused;
+      });
+    }
+  </script>
+</body>
+</html>

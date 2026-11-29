@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Occam's razor — 奧卡姆剃刀原則</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center;
+    background: #F5F4EF; font-family: system-ui, -apple-system, sans-serif;
+    padding: 16px;
+  }
+  .card { position: relative; background: #fff; border-radius: 16px; padding: 16px 22px 20px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.15); max-width: 100%; width: 678px; }
+  .panels { display: flex; gap: 14px; justify-content: center; }
+  .panel { flex: 1 1 300px; max-width: 310px; min-width: 0; height: 190px; border-radius: 10px;
+    position: relative; overflow: hidden; background: #F5F4EF radial-gradient(#E3E1D6 1px, transparent 1px) 0 0/12px 12px; }
+  .panel > h2 { position: absolute; top: 10px; left: 14px; margin: 0; font-size: 13px; color: #1c1c1c; z-index: 2; }
+  .panel > p  { position: absolute; top: 26px; left: 14px; margin: 0; font-size: 10px; color: #6B6759; z-index: 2; }
+  
+
+  .stage { position: absolute; left: 0; right: 0; top: 38px; bottom: 4px; display: grid; place-items: center; }
+
+  .landing { width: 252px; height: 132px; position: relative; }
+  .landing > div { position: absolute; text-align: center; white-space: nowrap; }
+  .badge { top: 7px; left: 65px; width: 122px; height: 14px; line-height: 14px;
+    font-size: 9px; background: #EEE5FA; border-radius: 7px; color: #542F8A; }
+  .headline { top: 28px; left: 0; right: 0; font-size: 14px; line-height: 18px; font-weight: 700; color: #7941B6; }
+  .subtitle { top: 47px; left: 0; right: 0; font-size: 10px; line-height: 14px; color: #6B6759; }
+  .benefits { top: 62px; left: 0; right: 0; font-size: 9px; line-height: 12px; color: #3C8066; }
+  .primary, .secondary { top: 76px; height: 24px; display: grid; place-items: center;
+    font-size: 10px; line-height: 14px; border-radius: 6px; }
+  .primary { left: 12px; width: 94px; color: #fff; background: #7941B6; }
+  .secondary { left: 112px; width: 128px; border: 1px solid #E3E1D6; color: #1C1C1C; }
+  .proof { top: 108px; left: 0; right: 0; font-size: 9px; line-height: 12px; color: #6B6759; }
+
+  /* 循環 1600ms：0–400ms Before、400–480ms 裝飾淡出、480–660ms 核心移動、
+     660–1200ms After、1200–1320ms 核心歸位、1320–1400ms 裝飾淡入、1400–1600ms Before */
+  .run .after .decor.anim { animation: removeDecor 1600ms infinite; }
+  .run .after .headline.anim { animation: simplifyTitle 1600ms infinite; }
+  .run .after .subtitle.anim { animation: simplifySub 1600ms infinite; }
+  .run .after .primary.anim { animation: simplifyCTA 1600ms infinite; }
+  @keyframes removeDecor {
+    0%, 25% { opacity: 1; animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    30% { opacity: 0; }
+    82.5% { opacity: 0; animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    87.5%, 100% { opacity: 1; }
+  }
+  @keyframes simplifyTitle {
+    0%, 30% { transform: translateY(0); color: #7941B6; animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    41.25% { transform: translateY(6px); color: #1C1C1C; }
+    75% { transform: translateY(6px); color: #1C1C1C; animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    82.5%, 100% { transform: translateY(0); color: #7941B6; }
+  }
+  @keyframes simplifySub {
+    0%, 30% { transform: translateY(0); animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    41.25% { transform: translateY(6px); }
+    75% { transform: translateY(6px); animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    82.5%, 100% { transform: translateY(0); }
+  }
+  @keyframes simplifyCTA {
+    0%, 30% { transform: translate(0,0); background: #7941B6; animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    41.25% { transform: translate(67px,0); background: #17151C; }
+    75% { transform: translate(67px,0); background: #17151C; animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    82.5%, 100% { transform: translate(0,0); background: #7941B6; }
+  }
+
+  @media (max-width: 640px) {
+    body { padding: 12px; }
+    .card { width: 100%; max-width: 384px; }
+    .panels { flex-direction: column; align-items: center; }
+    .panel { flex: 0 0 auto; width: 100%; max-width: 340px; height: 190px; }
+  }
+  body.embed { padding: 0; min-height: 0; display: block; }
+  body.embed .card { width: 678px; height: 226px; padding: 16px 22px 20px;
+    border-radius: 0; box-shadow: none; max-width: none; }
+  body.embed .panels { flex-wrap: nowrap; justify-content: flex-start; }
+  body.embed .panel { flex: 0 0 310px; width: 310px; max-width: none; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="panels" id="stage">
+      <section class="panel before">
+        <h2>Before</h2><p>完整頁面</p>
+        <div class="stage"><div class="landing">
+          <div class="badge decor">✦ New · AI-powered</div>
+          <div class="headline">Ship faster with Flow</div>
+          <div class="subtitle">Plan, build and ship as one team</div>
+          <div class="benefits decor">✓ Free trial ✓ No card ✓ 24/7</div>
+          <div class="primary">Get started →</div>
+          <div class="secondary decor">▶ Watch demo</div>
+          <div class="proof decor">● ● ● Loved by 10k+ teams</div>
+        </div></div>
+      </section>
+      <section class="panel after">
+        <h2>After</h2><p>只留核心</p>
+        <div class="stage"><div class="landing">
+          <div class="badge decor anim">✦ New · AI-powered</div>
+          <div class="headline anim">Ship faster with Flow</div>
+          <div class="subtitle anim">Plan, build and ship as one team</div>
+          <div class="benefits decor anim">✓ Free trial ✓ No card ✓ 24/7</div>
+          <div class="primary anim">Get started →</div>
+          <div class="secondary decor anim">▶ Watch demo</div>
+          <div class="proof decor anim">● ● ● Loved by 10k+ teams</div>
+        </div></div>
+      </section>
+    </div>
+  </div>
+  <script>
+    const q = new URLSearchParams(location.search);
+    if (q.has('embed')) document.body.classList.add('embed');
+    const stage = document.getElementById('stage');
+    stage.classList.add('run');
+    if (q.has('t')) {
+      const t = Number(q.get('t'));
+      if (Number.isFinite(t) && t >= 0) {
+        document.querySelectorAll('.anim').forEach(el => {
+          el.style.animationDelay = `${-t}ms`;
+          el.style.animationPlayState = q.has('pause') ? 'paused' : 'running';
+        });
+      }
+    }
+  </script>
+</body>
+</html>

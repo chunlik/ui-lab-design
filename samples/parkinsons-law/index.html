@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parkinson's law — 帕金森定律</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center;
+    background: #F5F4EF; font-family: system-ui, -apple-system, sans-serif;
+    padding: 16px;
+  }
+  .card { position: relative; background: #fff; border-radius: 16px; padding: 16px 22px 20px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.15); max-width: 100%; width: 678px; }
+  .panels { display: flex; gap: 14px; justify-content: center; }
+  .panel { flex: 1 1 300px; max-width: 310px; min-width: 0; height: 190px; border-radius: 10px;
+    position: relative; overflow: hidden; background: #F5F4EF radial-gradient(#E3E1D6 1px, transparent 1px) 0 0/12px 12px; }
+  .panel > h2 { position: absolute; top: 10px; left: 14px; margin: 0; font-size: 13px; color: #1c1c1c; z-index: 2; }
+  .panel > p  { position: absolute; top: 26px; left: 14px; margin: 0; font-size: 10px; color: #6B6759; z-index: 2; }
+  
+
+  .stage { position: absolute; left: 0; right: 0; top: 38px; bottom: 4px; display: grid; place-items: center; }
+
+  .otp { width: 252px; height: 136px; padding: 8px; background: #fff; border: 1px solid #E3E1D6;
+    border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,.05);
+    display: flex; flex-direction: column; gap: 3px; justify-content: center; }
+  .otp-title { font-size: 10px; line-height: 14px; font-weight: 600; color: #1C1C1C; }
+  .digits { display: flex; gap: 4px; justify-content: center; }
+  .digit-box { width: 34px; height: 24px; border: 1px solid #D9D5C9; border-radius: 3px;
+    display: grid; place-items: center; background: #fff; }
+  .digit { font-size: 13px; line-height: 18px; font-weight: 600; color: #1C1C1C; opacity: 0; }
+  .before .digit { opacity: 1; }
+  .suggestion { height: 26px; flex: none; background: #D8DBE3; border-radius: 4px;
+    text-align: center; display: grid; place-items: center; }
+  .sms { font-size: 9px; line-height: 12px; font-weight: 500; color: #1C1C1C; }
+  .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+  .keypad span { height: 18px; background: #F5F4EF; border: 1px solid #E3E1D6; border-radius: 3px;
+    display: grid; place-items: center; font-size: 11px; line-height: 14px; color: #4A4740; }
+
+  /* 循環 1600ms：0–400ms Before、400–520ms 自動填入、520–1200ms After、
+     1200–1400ms 還原、1400–1600ms Before */
+  .run .after .digit.anim { animation: fillCode 1600ms infinite; }
+  .run .after .sms.anim { animation: hideSMS 1600ms infinite; }
+  @keyframes fillCode {
+    0%, 25% { opacity: 0; animation-timing-function: cubic-bezier(0,0,0.2,1); }
+    32.5% { opacity: 1; }
+    75% { opacity: 1; animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    87.5%, 100% { opacity: 0; }
+  }
+  @keyframes hideSMS {
+    0%, 25% { opacity: 1; animation-timing-function: cubic-bezier(0,0,0.2,1); }
+    32.5% { opacity: 0; }
+    75% { opacity: 0; animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    87.5%, 100% { opacity: 1; }
+  }
+
+  @media (max-width: 640px) {
+    body { padding: 12px; }
+    .card { width: 100%; max-width: 384px; }
+    .panels { flex-direction: column; align-items: center; }
+    .panel { flex: 0 0 auto; width: 100%; max-width: 340px; height: 190px; }
+  }
+  body.embed { padding: 0; min-height: 0; display: block; }
+  body.embed .card { width: 678px; height: 226px; padding: 16px 22px 20px;
+    border-radius: 0; box-shadow: none; max-width: none; }
+  body.embed .panels { flex-wrap: nowrap; justify-content: flex-start; }
+  body.embed .panel { flex: 0 0 310px; width: 310px; max-width: none; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="panels" id="stage">
+      <section class="panel before">
+        <h2>Before</h2><p>手動輸入</p>
+        <div class="stage"><div class="otp">
+          <div class="otp-title">Enter Code</div>
+          <div class="digits">
+            <div class="digit-box"><span class="digit">5</span></div>
+            <div class="digit-box"><span class="digit">2</span></div>
+            <div class="digit-box"><span class="digit"></span></div>
+            <div class="digit-box"><span class="digit"></span></div>
+            <div class="digit-box"><span class="digit"></span></div>
+            <div class="digit-box"><span class="digit"></span></div>
+          </div>
+          <div class="suggestion"></div>
+          <div class="keypad"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></div>
+        </div></div>
+      </section>
+      <section class="panel after">
+        <h2>After</h2><p>自動填入</p>
+        <div class="stage"><div class="otp">
+          <div class="otp-title">Enter Code</div>
+          <div class="digits">
+            <div class="digit-box"><span class="digit anim">5</span></div>
+            <div class="digit-box"><span class="digit anim">2</span></div>
+            <div class="digit-box"><span class="digit anim">6</span></div>
+            <div class="digit-box"><span class="digit anim">1</span></div>
+            <div class="digit-box"><span class="digit anim">3</span></div>
+            <div class="digit-box"><span class="digit anim">4</span></div>
+          </div>
+          <div class="suggestion"><div class="sms anim">From Messages<br>526134</div></div>
+          <div class="keypad"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></div>
+        </div></div>
+      </section>
+    </div>
+  </div>
+  <script>
+    const q = new URLSearchParams(location.search);
+    if (q.has('embed')) document.body.classList.add('embed');
+    const stage = document.getElementById('stage');
+    stage.classList.add('run');
+    if (q.has('t')) {
+      const t = Number(q.get('t'));
+      if (Number.isFinite(t) && t >= 0) {
+        document.querySelectorAll('.anim').forEach(el => {
+          el.style.animationDelay = `${-t}ms`;
+          el.style.animationPlayState = q.has('pause') ? 'paused' : 'running';
+        });
+      }
+    }
+  </script>
+</body>
+</html>

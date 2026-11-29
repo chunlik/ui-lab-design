@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goal-gradient effect — 目標梯度效應</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center;
+    background: #F5F4EF; font-family: system-ui, -apple-system, sans-serif;
+    padding: 16px;
+  }
+  .card { position: relative; background: #fff; border-radius: 16px; padding: 16px 22px 20px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.15); max-width: 100%; width: 678px; }
+  .panels { display: flex; gap: 14px; justify-content: center; }
+  .panel { flex: 1 1 300px; max-width: 310px; min-width: 0; height: 190px; border-radius: 10px;
+    position: relative; overflow: hidden; background: #F5F4EF radial-gradient(#E3E1D6 1px, transparent 1px) 0 0/12px 12px; }
+  .panel > h2 { position: absolute; top: 10px; left: 14px; margin: 0; font-size: 13px; color: #1c1c1c; z-index: 2; }
+  .panel > p  { position: absolute; top: 26px; left: 14px; margin: 0; font-size: 10px; color: #6B6759; z-index: 2; }
+  
+
+  .stage { position: absolute; left: 0; right: 0; top: 38px; bottom: 4px; display: grid; place-items: center; }
+
+  .coffee { width: 240px; height: 130px; background: #fff; border: 1px solid #E3E1D6;
+    border-radius: 8px; padding: 10px; box-shadow: 0 2px 6px rgba(0,0,0,.05);
+    display: flex; flex-direction: column; gap: 6px; justify-content: center; flex-shrink: 0; }
+  .coffee-head { display: flex; justify-content: space-between; align-items: center; }
+  .coffee-head .name { font-size: 10px; font-weight: 600; color: #1C1C1C; display: flex; align-items: center; gap: 4px; }
+  .cup { width: 10px; height: 10px; border-radius: 50%; background: #285AC7; }
+  .counter { position: relative; width: 34px; height: 12px; }
+  .counter span { position: absolute; inset: 0; font-size: 10px; font-weight: 700; color: #1C1C1C;
+    text-align: right; line-height: 12px; }
+  .counter .nine { opacity: 0; }
+  .grid { display: grid; grid-template-columns: repeat(5, 24px); gap: 8px; justify-content: center; }
+  .stamp-slot { position: relative; width: 24px; height: 24px; }
+  .stamp-base { position: absolute; inset: 0; border-radius: 50%;
+    border: 1.5px dashed #C9CCD2; background: #F5F4EF; }
+  .stamp-filled { position: absolute; inset: 0; border-radius: 50%; background: #285AC7;
+    display: grid; place-items: center; color: #fff; font-size: 9px; }
+  .stamp-filled.empty { background: transparent; }
+  .stamp-fill { position: absolute; inset: 0; border-radius: 50%; background: #285AC7;
+    display: grid; place-items: center; color: #fff; font-size: 9px;
+    transform: scale(0.8); opacity: 0; }
+  .hint { font-size: 10px; color: #285AC7; font-weight: 600; text-align: center;
+    height: 14px; line-height: 14px; opacity: 0; flex-shrink: 0; }
+  .promo { font-size: 9px; color: #6B6759; text-align: center; line-height: 1.3; }
+
+  /* 循環 1800ms：0–400ms 8/10、400–580ms 印章彈入、580–640ms 回穩、
+     640–1400ms 9/10 停留、1400–1600ms 還原、1600–1800ms 8/10 */
+  .run .after .stamp-fill.anim { animation: stampPop 1800ms infinite; }
+  .run .after .counter .nine.anim { animation: countNine 1800ms infinite; }
+  .run .after .counter .eight.anim { animation: countEight 1800ms infinite; }
+  .run .after .hint.anim { animation: hintIn 1800ms infinite; }
+  @keyframes stampPop {
+    0%, 22.222222% { transform: scale(0.8); opacity: 0; animation-timing-function: cubic-bezier(0,0,0.2,1); }
+    32.222222% { transform: scale(1.166667); opacity: 1; animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    35.555556%, 77.777778% { transform: scale(1); opacity: 1; }
+    77.777778% { animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    88.888889%, 100% { transform: scale(0.8); opacity: 0; }
+  }
+  @keyframes countNine {
+    0%, 22.222222% { opacity: 0; animation-timing-function: steps(1, end); }
+    32.222222%, 77.777778% { opacity: 1; animation-timing-function: steps(1, end); }
+    88.888889%, 100% { opacity: 0; }
+  }
+  @keyframes countEight {
+    0%, 22.222222% { opacity: 1; animation-timing-function: steps(1, end); }
+    32.222222%, 77.777778% { opacity: 0; animation-timing-function: steps(1, end); }
+    88.888889%, 100% { opacity: 1; }
+  }
+  @keyframes hintIn {
+    0%, 32.222222% {
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0,0,0.2,1);
+    }
+    35.555556% {
+      opacity: 1;
+    }
+    77.777778% {
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.4,0,0.2,1);
+    }
+    88.888889%, 100% {
+      opacity: 0;
+    }
+  }
+
+  @media (max-width: 640px) {
+    body { padding: 12px; }
+    .card { width: 100%; max-width: 384px; }
+    .panels { flex-direction: column; align-items: center; }
+    .panel { flex: 0 0 auto; width: 100%; max-width: 340px; height: 190px; }
+  }
+  body.embed { padding: 0; min-height: 0; display: block; }
+  body.embed .card { width: 678px; height: 226px; padding: 16px 22px 20px;
+    border-radius: 0; box-shadow: none; max-width: none; }
+  body.embed .panels { flex-wrap: nowrap; justify-content: flex-start; }
+  body.embed .panel { flex: 0 0 310px; width: 310px; max-width: none; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="panels" id="stage">
+      <section class="panel before">
+        <h2>Before</h2><p>抽象宣傳</p>
+        <div class="stage"><div class="coffee">
+          <div class="coffee-head">
+            <span class="name"><span class="cup"></span>Coffee card</span>
+          </div>
+          <div class="promo">Buy 10, get 1 free<br>Ask for a stamp at checkout</div>
+        </div></div>
+      </section>
+      <section class="panel after">
+        <h2>After</h2><p>可視進度</p>
+        <div class="stage"><div class="coffee">
+          <div class="coffee-head">
+            <span class="name"><span class="cup"></span>Coffee card</span>
+            <span class="counter">
+              <span class="eight anim">8 / 10</span>
+              <span class="nine anim">9 / 10</span>
+            </span>
+          </div>
+          <div class="grid">
+            <div class="stamp-slot"><span class="stamp-filled">☕</span></div>
+            <div class="stamp-slot"><span class="stamp-filled">☕</span></div>
+            <div class="stamp-slot"><span class="stamp-filled">☕</span></div>
+            <div class="stamp-slot"><span class="stamp-filled">☕</span></div>
+            <div class="stamp-slot"><span class="stamp-filled">☕</span></div>
+            <div class="stamp-slot"><span class="stamp-filled">☕</span></div>
+            <div class="stamp-slot"><span class="stamp-filled">☕</span></div>
+            <div class="stamp-slot"><span class="stamp-filled">☕</span></div>
+            <div class="stamp-slot"><span class="stamp-base"></span><span class="stamp-fill anim">☕</span></div>
+            <div class="stamp-slot"><span class="stamp-base"></span></div>
+          </div>
+          <div class="hint anim">1 more for a free coffee</div>
+        </div></div>
+      </section>
+    </div>
+  </div>
+  <script>
+    const q = new URLSearchParams(location.search);
+    if (q.has('embed')) document.body.classList.add('embed');
+    const stage = document.getElementById('stage');
+    stage.classList.add('run');
+    if (q.has('t')) {
+      const t = Number(q.get('t'));
+      if (Number.isFinite(t) && t >= 0) {
+        document.querySelectorAll('.anim').forEach(el => {
+          el.style.animationDelay = `${-t}ms`;
+          el.style.animationPlayState = q.has('pause') ? 'paused' : 'running';
+        });
+      }
+    }
+  </script>
+</body>
+</html>

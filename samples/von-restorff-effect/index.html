@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Von Restorff effect — 孤立效應</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center;
+    background: #F5F4EF; font-family: system-ui, -apple-system, sans-serif;
+    padding: 16px;
+  }
+  .card { position: relative; background: #fff; border-radius: 16px; padding: 16px 22px 20px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.15); max-width: 100%; width: 678px; }
+  .panels { display: flex; gap: 14px; justify-content: center; }
+  .panel { flex: 1 1 300px; max-width: 310px; min-width: 0; height: 190px; border-radius: 10px;
+    position: relative; overflow: hidden; background: #F5F4EF radial-gradient(#E3E1D6 1px, transparent 1px) 0 0/12px 12px; }
+  .panel > h2 { position: absolute; top: 10px; left: 14px; margin: 0; font-size: 13px; color: #1c1c1c; z-index: 2; }
+  .panel > p  { position: absolute; top: 26px; left: 14px; margin: 0; font-size: 10px; color: #6B6759; z-index: 2; }
+  
+
+  .stage { position: absolute; left: 0; right: 0; top: 38px; bottom: 4px; display: grid; place-items: center; }
+
+  .plans { display: flex; gap: 6px; align-items: flex-end; z-index: 1; }
+  .plan { width: 86px; height: 116px; background: #fff; border: 1px solid #E3E1D6; border-radius: 7px;
+    padding: 9px 8px; display: flex; flex-direction: column; color: #1C1C1C;
+    box-shadow: 0 1px 2px rgba(0,0,0,.04); transform-origin: 50% 100%; }
+  .plan .name { font-size: 7.5px; color: currentColor; margin-bottom: 7px; }
+  .plan .price { font-size: 17px; font-weight: 700; line-height: 1; letter-spacing: -.4px; color: currentColor; }
+  .plan .per { font-size: 6.5px; font-weight: 400; opacity: .55; color: currentColor; }
+  .plan .btn { margin-top: auto; height: 20px; border: 1px solid #DDD9CC; border-radius: 4px;
+    background: #fff; font-size: 7px; font-weight: 600; color: #1C1C1C; cursor: pointer; }
+
+  /* 循環 1600ms：0–400ms 等權重、400–660ms 強調 Pro、660–1360ms 停留、1360–1600ms 還原 */
+  .run .after .plan.pro.anim { animation: proBg 1600ms infinite, proMove 1600ms infinite; }
+  .run .after .plan.pro.anim .btn { animation: proBtn 1600ms infinite; }
+
+  @keyframes proBg {
+    0%, 25%   { background: #fff; border-color: #E3E1D6; color: #1C1C1C;
+                box-shadow: 0 1px 2px rgba(0,0,0,.04); animation-timing-function: cubic-bezier(0,0,0.2,1); }
+    41.25%    { background: #2E5BE0; border-color: #2E5BE0; color: #fff;
+                box-shadow: 0 8px 18px rgba(46,91,224,.28); }
+    85%       { background: #2E5BE0; border-color: #2E5BE0; color: #fff;
+                box-shadow: 0 8px 18px rgba(46,91,224,.28); animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    100%      { background: #fff; border-color: #E3E1D6; color: #1C1C1C; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+  }
+  @keyframes proMove {
+    0%, 25%   { transform: none; animation-timing-function: cubic-bezier(0.2,0.7,0.3,1); }
+    38.75%    { transform: translateY(-4px) scale(1.06); animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    41.25%    { transform: translateY(-2px) scale(1.05); }
+    85%       { transform: translateY(-2px) scale(1.05); animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    100%      { transform: none; }
+  }
+  @keyframes proBtn {
+    0%, 25%   { color: #1C1C1C; border-color: #DDD9CC; animation-timing-function: cubic-bezier(0,0,0.2,1); }
+    41.25%    { color: #2E5BE0; border-color: #fff; }
+    85%       { color: #2E5BE0; border-color: #fff; animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    100%      { color: #1C1C1C; border-color: #DDD9CC; }
+  }
+
+  @media (max-width: 640px) {
+    body { padding: 12px; }
+    .card { width: 100%; max-width: 384px; }
+    .panels { flex-direction: column; align-items: center; }
+    .panel { flex: 0 0 auto; width: 100%; max-width: 340px; height: 190px; }
+  }
+
+  body.embed { padding: 0; min-height: 0; display: block; }
+  body.embed .card { width: 678px; height: 226px; padding: 16px 22px 20px;
+    border-radius: 0; box-shadow: none; max-width: none; }
+  body.embed .panels { flex-wrap: nowrap; justify-content: flex-start; }
+  body.embed .panel { flex: 0 0 310px; width: 310px; max-width: none; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="panels" id="stage">
+      <section class="panel before">
+        <h2>Before</h2><p>三張卡等權重</p>
+        <div class="stage"><div class="plans">
+          <div class="plan">
+            <div class="name">Basic</div>
+            <div class="price">$9<span class="per">/mo</span></div>
+            <button class="btn">Choose</button>
+          </div>
+          <div class="plan">
+            <div class="name">Pro</div>
+            <div class="price">$19<span class="per">/mo</span></div>
+            <button class="btn">Choose</button>
+          </div>
+          <div class="plan">
+            <div class="name">Team</div>
+            <div class="price">$49<span class="per">/mo</span></div>
+            <button class="btn">Choose</button>
+          </div>
+        </div></div>
+      </section>
+      <section class="panel after">
+        <h2>After</h2><p>Pro 被孤立</p>
+        <div class="stage"><div class="plans">
+          <div class="plan">
+            <div class="name">Basic</div>
+            <div class="price">$9<span class="per">/mo</span></div>
+            <button class="btn">Choose</button>
+          </div>
+          <div class="plan pro anim">
+            <div class="name">Pro</div>
+            <div class="price">$19<span class="per">/mo</span></div>
+            <button class="btn anim">Choose</button>
+          </div>
+          <div class="plan">
+            <div class="name">Team</div>
+            <div class="price">$49<span class="per">/mo</span></div>
+            <button class="btn">Choose</button>
+          </div>
+        </div></div>
+      </section>
+    </div>
+  </div>
+  <script>
+    const q = new URLSearchParams(location.search);
+    if (q.has('embed')) document.body.classList.add('embed');
+
+    const stage = document.getElementById('stage');
+    function run() {
+      stage.classList.remove('run');
+      void stage.offsetWidth;
+      stage.classList.add('run');
+    }
+    run();
+
+    if (q.has('t')) {
+      const delay = -Number(q.get('t'));
+      const paused = q.has('pause') ? 'paused' : 'running';
+      document.querySelectorAll('.anim').forEach(el => {
+        el.style.animationDelay = `${delay}ms`;
+        el.style.animationPlayState = paused;
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pareto principle — 帕累托法則</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center;
+    background: #F5F4EF; font-family: system-ui, -apple-system, sans-serif;
+    padding: 16px;
+  }
+  .card { position: relative; background: #fff; border-radius: 16px; padding: 16px 22px 20px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.15); max-width: 100%; width: 678px; }
+  .panels { display: flex; gap: 14px; justify-content: center; }
+  .panel { flex: 1 1 300px; max-width: 310px; min-width: 0; height: 190px; border-radius: 10px;
+    position: relative; overflow: hidden; background: #F5F4EF radial-gradient(#E3E1D6 1px, transparent 1px) 0 0/12px 12px; }
+  .panel > h2 { position: absolute; top: 10px; left: 14px; margin: 0; font-size: 13px; color: #1c1c1c; z-index: 2; }
+  .panel > p  { position: absolute; top: 26px; left: 14px; margin: 0; font-size: 10px; color: #6B6759; z-index: 2; }
+  
+
+  .stage { position: absolute; left: 0; right: 0; top: 38px; bottom: 4px; display: grid; place-items: center; }
+
+  .tools-card { width: 248px; height: 126px; background: #fff; border: 1px solid #E3E1D6;
+    border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,.05); position: relative; }
+  .tool-grid { width: 226px; height: 104px; position: relative; margin: 11px; }
+  .tile {
+    position: absolute; left: var(--x0); top: var(--y0); width: var(--w0); height: var(--h0);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    background: #F5F4EF; border-radius: 5px; color: #1C1C1C;
+  }
+  .tile svg { width: 12px; height: 12px; flex: none; }
+  .detail { display: flex; flex-direction: column; align-items: center;
+    font-size: 9px; line-height: 12px; white-space: nowrap; }
+  .minor .detail { height: 24px; overflow: hidden; }
+  /* .major has no static background override; all ten tiles start #F5F4EF. */
+
+  /* 循環 1800ms：0–400ms 均等、400–480ms 淡出小項、480–640ms 重排、
+     640–720ms 小項回來、720–1400ms After、1400–1600ms 還原、1600–1800ms Before */
+  .run .after .major.anim { animation: majorTile 1800ms infinite; }
+  .run .after .minor.anim { animation: minorTile 1800ms infinite; }
+  .run .after .minor .detail.anim { animation: minorDetail 1800ms infinite; }
+  @keyframes majorTile {
+    0%, 26.666667% { left: var(--x0); top: var(--y0); width: var(--w0); height: var(--h0);
+      background: #F5F4EF; animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    35.555556% { left: var(--x1); top: var(--y1); width: var(--w1); height: var(--h1); background: #DFE7FA; }
+    77.777778% { left: var(--x1); top: var(--y1); width: var(--w1); height: var(--h1); background: #DFE7FA; }
+    80.555556% { left: var(--x1); top: var(--y1); width: var(--w1); height: var(--h1);
+      background: #DFE7FA; animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    86.111111%, 100% { left: var(--x0); top: var(--y0); width: var(--w0); height: var(--h0); background: #F5F4EF; }
+  }
+  @keyframes minorTile {
+    0%, 22.222222% { left: var(--x0); top: var(--y0); width: var(--w0); height: var(--h0);
+      opacity: 1; animation-timing-function: cubic-bezier(0,0,0.2,1); }
+    26.666667% { left: var(--x0); top: var(--y0); width: var(--w0); height: var(--h0);
+      opacity: 0; animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    35.555556% { left: var(--x1); top: var(--y1); width: var(--w1); height: var(--h1);
+      opacity: 0; animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    40% { left: var(--x1); top: var(--y1); width: var(--w1); height: var(--h1); opacity: 1; }
+    77.777778% { left: var(--x1); top: var(--y1); width: var(--w1); height: var(--h1);
+      opacity: 1; animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    80.555556% { left: var(--x1); top: var(--y1); width: var(--w1); height: var(--h1);
+      opacity: 0; animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    86.111111% { left: var(--x0); top: var(--y0); width: var(--w0); height: var(--h0);
+      opacity: 0; animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    88.888889%, 100% { left: var(--x0); top: var(--y0); width: var(--w0); height: var(--h0); opacity: 1; }
+  }
+  @keyframes minorDetail {
+    0%, 26.666667% { height: 24px; opacity: 1; animation-timing-function: steps(1, end); }
+    35.555556% { height: 0; opacity: 0; }
+    80.555556% { height: 0; opacity: 0; animation-timing-function: steps(1, end); }
+    86.111111%, 100% { height: 24px; opacity: 1; }
+  }
+
+  @media (max-width: 640px) {
+    body { padding: 12px; }
+    .card { width: 100%; max-width: 384px; }
+    .panels { flex-direction: column; align-items: center; }
+    .panel { flex: 0 0 auto; width: 100%; max-width: 340px; height: 190px; }
+  }
+  body.embed { padding: 0; min-height: 0; display: block; }
+  body.embed .card { width: 678px; height: 226px; padding: 16px 22px 20px;
+    border-radius: 0; box-shadow: none; max-width: none; }
+  body.embed .panels { flex-wrap: nowrap; justify-content: flex-start; }
+  body.embed .panel { flex: 0 0 310px; width: 310px; max-width: none; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="panels" id="stage">
+      <section class="panel before">
+        <h2>Before</h2><p>十項均等</p>
+        <div class="stage"><div class="tools-card"><div class="tool-grid">
+          <div class="tile major" style="--x0:0px;--y0:0px;--w0:42px;--h0:50px;--x1:0px;--y1:0px;--w1:110px;--h1:76px" aria-label="Crop 44%"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2V11H14 M2 5H11V14"/></svg><div class="detail"><span>Crop</span><span>44%</span></div></div>
+          <div class="tile major" style="--x0:46px;--y0:0px;--w0:42px;--h0:50px;--x1:116px;--y1:0px;--w1:110px;--h1:76px" aria-label="Filter 36%"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6a4 4 0 1 1-8 0a4 4 0 1 1 8 0 M15 10a4 4 0 1 1-8 0a4 4 0 1 1 8 0"/></svg><div class="detail"><span>Filter</span><span>36%</span></div></div>
+          <div class="tile minor" style="--x0:92px;--y0:0px;--w0:42px;--h0:50px;--x1:0px;--y1:82px;--w1:24px;--h1:22px" aria-label="Light 4%"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5a3 3 0 1 0 0 6a3 3 0 1 0 0-6 M8 1V3 M8 13V15 M1 8H3 M13 8H15 M3 3L4 4 M12 12L13 13 M13 3L12 4 M4 12L3 13"/></svg><div class="detail"><span>Light</span><span>4%</span></div></div>
+          <div class="tile minor" style="--x0:138px;--y0:0px;--w0:42px;--h0:50px;--x1:28px;--y1:82px;--w1:24px;--h1:22px" aria-label="Color 3%"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2C6 5 3 8 3 10a5 5 0 0 0 10 0C13 8 10 5 8 2Z"/></svg><div class="detail"><span>Color</span><span>3%</span></div></div>
+          <div class="tile minor" style="--x0:184px;--y0:0px;--w0:42px;--h0:50px;--x1:56px;--y1:82px;--w1:24px;--h1:22px" aria-label="Text 3%"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3H13 M8 3V13 M6 13H10"/></svg><div class="detail"><span>Text</span><span>3%</span></div></div>
+          <div class="tile minor" style="--x0:0px;--y0:54px;--w0:42px;--h0:50px;--x1:84px;--y1:82px;--w1:24px;--h1:22px" aria-label="Draw 3%"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13L4 9L11 2L14 5L7 12Z M9 4L12 7"/></svg><div class="detail"><span>Draw</span><span>3%</span></div></div>
+          <div class="tile minor" style="--x0:46px;--y0:54px;--w0:42px;--h0:50px;--x1:112px;--y1:82px;--w1:24px;--h1:22px" aria-label="Blur 2%"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2a6 6 0 1 0 0 12a6 6 0 1 0 0-12 M8 5a3 3 0 1 0 0 6a3 3 0 1 0 0-6"/></svg><div class="detail"><span>Blur</span><span>2%</span></div></div>
+          <div class="tile minor" style="--x0:92px;--y0:54px;--w0:42px;--h0:50px;--x1:140px;--y1:82px;--w1:24px;--h1:22px" aria-label="Frame 2%"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2H14V14H2Z M5 5H11V11H5Z"/></svg><div class="detail"><span>Frame</span><span>2%</span></div></div>
+          <div class="tile minor" style="--x0:138px;--y0:54px;--w0:42px;--h0:50px;--x1:168px;--y1:82px;--w1:24px;--h1:22px" aria-label="Mask 2%"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2a6 6 0 1 0 0 12a6 6 0 1 0 0-12 M8 2V14 M8 6H13 M8 10H13"/></svg><div class="detail"><span>Mask</span><span>2%</span></div></div>
+          <div class="tile minor" style="--x0:184px;--y0:54px;--w0:42px;--h0:50px;--x1:196px;--y1:82px;--w1:24px;--h1:22px" aria-label="Erase 1%"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9L9 2L14 7L7 14H6Z M6 5L11 10 M7 14H14"/></svg><div class="detail"><span>Erase</span><span>1%</span></div></div>
+        </div></div></div>
+      </section>
+      <section class="panel after">
+        <h2>After</h2><p>80/20</p>
+        <div class="stage"><div class="tools-card"><div class="tool-grid">
+          <div class="tile major anim" style="--x0:0px;--y0:0px;--w0:42px;--h0:50px;--x1:0px;--y1:0px;--w1:110px;--h1:76px" aria-label="Crop 44%"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2V11H14 M2 5H11V14"/></svg><div class="detail"><span>Crop</span><span>44%</span></div></div>
+          <div class="tile major anim" style="--x0:46px;--y0:0px;--w0:42px;--h0:50px;--x1:116px;--y1:0px;--w1:110px;--h1:76px" aria-label="Filter 36%"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6a4 4 0 1 1-8 0a4 4 0 1 1 8 0 M15 10a4 4 0 1 1-8 0a4 4 0 1 1 8 0"/></svg><div class="detail"><span>Filter</span><span>36%</span></div></div>
+          <div class="tile minor anim" style="--x0:92px;--y0:0px;--w0:42px;--h0:50px;--x1:0px;--y1:82px;--w1:24px;--h1:22px" aria-label="Light 4%"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5a3 3 0 1 0 0 6a3 3 0 1 0 0-6 M8 1V3 M8 13V15 M1 8H3 M13 8H15 M3 3L4 4 M12 12L13 13 M13 3L12 4 M4 12L3 13"/></svg><div class="detail anim"><span>Light</span><span>4%</span></div></div>
+          <div class="tile minor anim" style="--x0:138px;--y0:0px;--w0:42px;--h0:50px;--x1:28px;--y1:82px;--w1:24px;--h1:22px" aria-label="Color 3%"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2C6 5 3 8 3 10a5 5 0 0 0 10 0C13 8 10 5 8 2Z"/></svg><div class="detail anim"><span>Color</span><span>3%</span></div></div>
+          <div class="tile minor anim" style="--x0:184px;--y0:0px;--w0:42px;--h0:50px;--x1:56px;--y1:82px;--w1:24px;--h1:22px" aria-label="Text 3%"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3H13 M8 3V13 M6 13H10"/></svg><div class="detail anim"><span>Text</span><span>3%</span></div></div>
+          <div class="tile minor anim" style="--x0:0px;--y0:54px;--w0:42px;--h0:50px;--x1:84px;--y1:82px;--w1:24px;--h1:22px" aria-label="Draw 3%"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13L4 9L11 2L14 5L7 12Z M9 4L12 7"/></svg><div class="detail anim"><span>Draw</span><span>3%</span></div></div>
+          <div class="tile minor anim" style="--x0:46px;--y0:54px;--w0:42px;--h0:50px;--x1:112px;--y1:82px;--w1:24px;--h1:22px" aria-label="Blur 2%"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2a6 6 0 1 0 0 12a6 6 0 1 0 0-12 M8 5a3 3 0 1 0 0 6a3 3 0 1 0 0-6"/></svg><div class="detail anim"><span>Blur</span><span>2%</span></div></div>
+          <div class="tile minor anim" style="--x0:92px;--y0:54px;--w0:42px;--h0:50px;--x1:140px;--y1:82px;--w1:24px;--h1:22px" aria-label="Frame 2%"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2H14V14H2Z M5 5H11V11H5Z"/></svg><div class="detail anim"><span>Frame</span><span>2%</span></div></div>
+          <div class="tile minor anim" style="--x0:138px;--y0:54px;--w0:42px;--h0:50px;--x1:168px;--y1:82px;--w1:24px;--h1:22px" aria-label="Mask 2%"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2a6 6 0 1 0 0 12a6 6 0 1 0 0-12 M8 2V14 M8 6H13 M8 10H13"/></svg><div class="detail anim"><span>Mask</span><span>2%</span></div></div>
+          <div class="tile minor anim" style="--x0:184px;--y0:54px;--w0:42px;--h0:50px;--x1:196px;--y1:82px;--w1:24px;--h1:22px" aria-label="Erase 1%"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9L9 2L14 7L7 14H6Z M6 5L11 10 M7 14H14"/></svg><div class="detail anim"><span>Erase</span><span>1%</span></div></div>
+        </div></div></div>
+      </section>
+    </div>
+  </div>
+  <script>
+    const q = new URLSearchParams(location.search);
+    if (q.has('embed')) document.body.classList.add('embed');
+    const stage = document.getElementById('stage');
+    stage.classList.add('run');
+    if (q.has('t')) {
+      const t = Number(q.get('t'));
+      if (Number.isFinite(t) && t >= 0) {
+        document.querySelectorAll('.anim').forEach(el => {
+          el.style.animationDelay = `${-t}ms`;
+          el.style.animationPlayState = q.has('pause') ? 'paused' : 'running';
+        });
+      }
+    }
+  </script>
+</body>
+</html>

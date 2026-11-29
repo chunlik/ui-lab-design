@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peak-end rule — 峰終定律</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center;
+    background: #F5F4EF; font-family: system-ui, -apple-system, sans-serif;
+    padding: 16px;
+  }
+  .card { position: relative; background: #fff; border-radius: 16px; padding: 16px 22px 20px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.15); max-width: 100%; width: 678px; }
+  .panels { display: flex; gap: 14px; justify-content: center; }
+  .panel { flex: 1 1 300px; max-width: 310px; min-width: 0; height: 190px; border-radius: 10px;
+    position: relative; overflow: hidden; background: #F5F4EF radial-gradient(#E3E1D6 1px, transparent 1px) 0 0/12px 12px; }
+  .panel > h2 { position: absolute; top: 10px; left: 14px; margin: 0; font-size: 13px; color: #1c1c1c; z-index: 2; }
+  .panel > p  { position: absolute; top: 26px; left: 14px; margin: 0; font-size: 10px; color: #6B6759; z-index: 2; }
+  
+
+  .stage { position: absolute; left: 0; right: 0; top: 38px; bottom: 4px; display: grid; place-items: center; }
+
+  .payment { width: 232px; height: 132px; background: #fff; border: 1px solid #E3E1D6;
+    border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,.05); position: relative; }
+  .before-payment { padding: 12px; }
+  .plain-title { font-size: 11px; line-height: 16px; color: #1C1C1C; }
+  .plain-sub { font-size: 10px; line-height: 14px; color: #6B6759; }
+  .plain-done { margin-top: 8px; font-size: 10px; line-height: 14px; color: #4567BA; text-decoration: underline; }
+  .success-circle { position: absolute; left: 50%; top: 8px; translate: -50% 0; width: 42px; height: 42px;
+    border-radius: 50%; background: #2E9E5B; display: grid; place-items: center;
+    transform: scale(0.72); opacity: 0; }
+  .success-circle::before { content: ""; position: absolute; inset: -4px; border: 1px solid #B7DEC5; border-radius: 50%; }
+  .check { width: 24px; height: 24px; opacity: 0; }
+  .amount, .recipient, .done { position: absolute; left: 0; right: 0; text-align: center; opacity: 0; white-space: nowrap; }
+  .amount { top: 57px; font-size: 17px; line-height: 20px; font-weight: 700; transform: translateY(3px); }
+  .recipient { top: 78px; font-size: 10px; line-height: 14px; color: #6B6759; }
+  .done { top: 98px; left: 50%; right: auto; translate: -50% 0; width: 100px; height: 22px;
+    display: grid; place-items: center; font-size: 10px; line-height: 14px; color: #fff;
+    border-radius: 5px; background: #17151C; transform: translateY(3px); }
+
+  /* 循環 2200ms：0–400ms 空白、400–840ms 進場、840–1700ms hold、1700–1900ms reset、1900–2200ms 初始 */
+  .run .after .success-circle.anim { animation: successPop 2200ms infinite; }
+  .run .after .check.anim { animation: checkIn 2200ms infinite; }
+  .run .after .amount.anim { animation: amountIn 2200ms infinite; }
+  .run .after .recipient.anim { animation: recipientIn 2200ms infinite; }
+  .run .after .done.anim { animation: doneIn 2200ms infinite; }
+  @keyframes successPop {
+    0%, 18.181818% { opacity: 0; transform: scale(0.72); animation-timing-function: cubic-bezier(0,0,0.2,1); }
+    25.454545% { opacity: 1; transform: scale(1.142857); animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    28.181818%, 77.272727% { opacity: 1; transform: scale(1); }
+    77.272727% { animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    86.363636%, 100% { opacity: 0; transform: scale(0.72); }
+  }
+  @keyframes checkIn {
+    0%, 22.727273% { opacity: 0; animation-timing-function: cubic-bezier(0,0,0.2,1); }
+    27.272727%, 77.272727% { opacity: 1; }
+    77.272727% { animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    86.363636%, 100% { opacity: 0; }
+  }
+  @keyframes amountIn {
+    0%, 27.272727% { opacity: 0; transform: translateY(3px); animation-timing-function: cubic-bezier(0,0,0.2,1); }
+    32.727273%, 77.272727% { opacity: 1; transform: translateY(0); }
+    77.272727% { animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    86.363636%, 100% { opacity: 0; transform: translateY(3px); }
+  }
+  @keyframes recipientIn {
+    0%, 30% { opacity: 0; animation-timing-function: cubic-bezier(0,0,0.2,1); }
+    34.545455%, 77.272727% { opacity: 1; }
+    77.272727% { animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    86.363636%, 100% { opacity: 0; }
+  }
+  @keyframes doneIn {
+    0%, 32.727273% { opacity: 0; transform: translateY(3px); animation-timing-function: cubic-bezier(0,0,0.2,1); }
+    38.181818%, 77.272727% { opacity: 1; transform: translateY(0); }
+    77.272727% { animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    86.363636%, 100% { opacity: 0; transform: translateY(3px); }
+  }
+
+  @media (max-width: 640px) {
+    body { padding: 12px; }
+    .card { width: 100%; max-width: 384px; }
+    .panels { flex-direction: column; align-items: center; }
+    .panel { flex: 0 0 auto; width: 100%; max-width: 340px; height: 190px; }
+  }
+  body.embed { padding: 0; min-height: 0; display: block; }
+  body.embed .card { width: 678px; height: 226px; padding: 16px 22px 20px;
+    border-radius: 0; box-shadow: none; max-width: none; }
+  body.embed .panels { flex-wrap: nowrap; justify-content: flex-start; }
+  body.embed .panel { flex: 0 0 310px; width: 310px; max-width: none; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="panels" id="stage">
+      <section class="panel before">
+        <h2>Before</h2><p>純文字</p>
+        <div class="stage"><div class="payment before-payment">
+          <div class="plain-title">Payment complete.</div>
+          <div class="plain-sub">$240.00 to Sam Lee</div>
+          <div class="plain-done">Done</div>
+        </div></div>
+      </section>
+      <section class="panel after">
+        <h2>After</h2><p>成功提示</p>
+        <div class="stage"><div class="payment success-payment">
+          <div class="success-circle anim"><svg class="check anim" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4L19 6"/></svg></div>
+          <div class="amount anim">$240 sent</div>
+          <div class="recipient anim">to Sam Lee</div>
+          <div class="done anim">Done</div>
+        </div></div>
+      </section>
+    </div>
+  </div>
+  <script>
+    const q = new URLSearchParams(location.search);
+    if (q.has('embed')) document.body.classList.add('embed');
+    const stage = document.getElementById('stage');
+    stage.classList.add('run');
+    if (q.has('t')) {
+      const t = Number(q.get('t'));
+      if (Number.isFinite(t) && t >= 0) {
+        document.querySelectorAll('.anim').forEach(el => {
+          el.style.animationDelay = `${-t}ms`;
+          el.style.animationPlayState = q.has('pause') ? 'paused' : 'running';
+        });
+      }
+    }
+  </script>
+</body>
+</html>

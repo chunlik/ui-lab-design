@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Default effect — 預設效應</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center;
+    background: #F5F4EF; font-family: system-ui, -apple-system, sans-serif;
+    padding: 16px;
+  }
+  .card { position: relative; background: #fff; border-radius: 16px; padding: 16px 22px 20px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.15); max-width: 100%; width: 678px; }
+  .panels { display: flex; gap: 14px; justify-content: center; }
+  .panel { flex: 1 1 300px; max-width: 310px; min-width: 0; height: 190px; border-radius: 10px;
+    position: relative; overflow: hidden; background: #F5F4EF radial-gradient(#E3E1D6 1px, transparent 1px) 0 0/12px 12px; }
+  .panel > h2 { position: absolute; top: 10px; left: 14px; margin: 0; font-size: 13px; color: #1c1c1c; z-index: 2; }
+  .panel > p  { position: absolute; top: 26px; left: 14px; margin: 0; font-size: 10px; color: #6B6759; z-index: 2; }
+  
+
+  .stage { position: absolute; left: 0; right: 0; top: 38px; bottom: 4px; display: grid; place-items: center; }
+
+  .shipping { width: 232px; height: 130px; padding: 8px; background: #fff; border: 1px solid #E3E1D6;
+    border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,.05);
+    display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+  .shipping-title { font-size: 11px; line-height: 14px; font-weight: 600; color: #1C1C1C; }
+  .shipping-row { display: flex; align-items: center; flex: none; gap: 5px; height: 22px;
+    border: 1px solid #E3E1D6; border-radius: 4px; padding: 0 6px; background: #fff;
+    font-size: 10px; line-height: 14px; white-space: nowrap; }
+  .radio { flex: none; width: 12px; height: 12px; border: 1px solid #C6C8CD;
+    border-radius: 50%; display: grid; place-items: center; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: #285AC7; opacity: 0; }
+  .price { margin-left: auto; color: #6B6759; }
+  .continue { height: 22px; flex: none; display: grid; place-items: center; border-radius: 5px;
+    background: #B8B9BD; color: #fff; font-size: 10px; line-height: 14px; }
+
+  /* 循環 1600ms：0–400ms Before、400–520ms Standard 選取、520–580ms Continue 啟用、
+     580–1200ms After、1200–1400ms 還原、1400–1600ms Before */
+  .run .after .standard.anim { animation: selectStandard 1600ms infinite; }
+  .run .after .dot.anim { animation: radioDot 1600ms infinite; }
+  .run .after .continue.anim { animation: enableContinue 1600ms infinite; }
+  @keyframes selectStandard {
+    0%, 25% { background: #fff; border-color: #E3E1D6; animation-timing-function: cubic-bezier(0,0,0.2,1); }
+    32.5% { background: #EEF2FC; border-color: #285AC7; }
+    75% { background: #EEF2FC; border-color: #285AC7; animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    87.5%, 100% { background: #fff; border-color: #E3E1D6; }
+  }
+  @keyframes radioDot {
+    0%, 25% { opacity: 0; animation-timing-function: cubic-bezier(0,0,0.2,1); }
+    32.5% { opacity: 1; }
+    75% { opacity: 1; animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    87.5%, 100% { opacity: 0; }
+  }
+  @keyframes enableContinue {
+    0%, 32.5% { background: #B8B9BD; animation-timing-function: cubic-bezier(0,0,0.2,1); }
+    36.25% { background: #17151C; }
+    75% { background: #17151C; animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    87.5%, 100% { background: #B8B9BD; }
+  }
+
+  @media (max-width: 640px) {
+    body { padding: 12px; }
+    .card { width: 100%; max-width: 384px; }
+    .panels { flex-direction: column; align-items: center; }
+    .panel { flex: 0 0 auto; width: 100%; max-width: 340px; height: 190px; }
+  }
+  body.embed { padding: 0; min-height: 0; display: block; }
+  body.embed .card { width: 678px; height: 226px; padding: 16px 22px 20px;
+    border-radius: 0; box-shadow: none; max-width: none; }
+  body.embed .panels { flex-wrap: nowrap; justify-content: flex-start; }
+  body.embed .panel { flex: 0 0 310px; width: 310px; max-width: none; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="panels" id="stage">
+      <section class="panel before">
+        <h2>Before</h2><p>未選取</p>
+        <div class="stage"><div class="shipping">
+          <div class="shipping-title">Shipping</div>
+          <div class="shipping-row standard"><span class="radio"></span><span>Standard</span><span class="price">Free</span></div>
+          <div class="shipping-row"><span class="radio"></span><span>Express</span><span class="price">$9</span></div>
+          <div class="shipping-row"><span class="radio"></span><span>Overnight</span><span class="price">$24</span></div>
+          <div class="continue">Continue</div>
+        </div></div>
+      </section>
+      <section class="panel after">
+        <h2>After</h2><p>預設選取</p>
+        <div class="stage"><div class="shipping">
+          <div class="shipping-title">Shipping</div>
+          <div class="shipping-row standard anim"><span class="radio"><span class="dot anim"></span></span><span>Standard</span><span class="price">Free</span></div>
+          <div class="shipping-row"><span class="radio"></span><span>Express</span><span class="price">$9</span></div>
+          <div class="shipping-row"><span class="radio"></span><span>Overnight</span><span class="price">$24</span></div>
+          <div class="continue anim">Continue</div>
+        </div></div>
+      </section>
+    </div>
+  </div>
+  <script>
+    const q = new URLSearchParams(location.search);
+    if (q.has('embed')) document.body.classList.add('embed');
+    const stage = document.getElementById('stage');
+    stage.classList.add('run');
+    if (q.has('t')) {
+      const t = Number(q.get('t'));
+      if (Number.isFinite(t) && t >= 0) {
+        document.querySelectorAll('.anim').forEach(el => {
+          el.style.animationDelay = `${-t}ms`;
+          el.style.animationPlayState = q.has('pause') ? 'paused' : 'running';
+        });
+      }
+    }
+  </script>
+</body>
+</html>

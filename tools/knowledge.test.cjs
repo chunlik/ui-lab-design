@@ -1,0 +1,20 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const {loadKnowledge,parseArgs}=require('./knowledge.cjs');
+const {blob}=require('./agent-briefs.cjs');
+const registry=require('../samples/registry.js');
+const ROOT=path.resolve(__dirname,'..');
+function tests(full,basic){const checks=[];const test=(name,f)=>{f();checks.push(name);};
+ test('exact joined coverage',()=>{assert.equal(full.count,registry.length);assert.equal(basic.count,registry.length);});
+ test('all exact ID lookups both modes and current references',()=>{for(const r of registry){for(const k of [full,basic]){const v=k.search('#'+r.number);assert.equal(v.status,'EXACT_LOOKUP');const h=v.candidates[0];assert.equal(h.id,r.id);assert.equal(h.specPath,`samples/${r.id}/README.md`);assert.equal(h.demoPath,`samples/${r.id}/index.html`);for(const [p,b] of [[h.specPath,h.specBlob],[h.demoPath,h.demoBlob]])assert.equal(blob(fs.readFileSync(path.join(ROOT,p))),b);assert(h.problem&&h.applyAvoid);assert.equal(v.applicability,'NOT_ASSESSED');}}});
+ test('exact ID/name normalization',()=>{const r=registry[0];assert.equal(full.search(r.id.toUpperCase()).candidates[0].id,r.id);});
+ test('empty and unknown numeric query abstain',()=>{for(const q of ['', '  ', '#999999999'])assert.equal(full.search(q).status,'NO_MATCH');});
+ test('query boundaries',()=>{for(const q of [null,{},'a'.repeat(501)])assert.throws(()=>full.search(q));for(const limit of [0,6,1.5])assert.throws(()=>full.search('label',{limit}));});
+ test('lexical result contract and deterministic repeat',()=>{for(const q of ['太多卡片','label disappears after typing','do not hide the real loading state with a fade','quantum chromodynamics']){const v=full.search(q);assert.deepEqual(v,full.search(q));assert.equal(v.scope,'retrieval_only');assert.equal(v.applicability,'NOT_ASSESSED');assert(v.candidates.length<=3);}});
+ test('limit 1 and 5',()=>{for(const limit of [1,5])assert(full.search('dropdown choices',{limit}).candidates.length<=limit);});
+ test('CLI argument contract',()=>{assert.deepEqual(parseArgs(['query','太多卡片','--no-aliases','--limit','5']),{command:'query',query:'太多卡片',useAliases:false,limit:5});assert.deepEqual(parseArgs(['check']),{command:'check'});});
+ test('CLI rejects invalid or duplicate arguments',()=>{for(const a of [[],['query'],['query','x','--limit'],['query','x','--limit','6'],['query','x','--no-aliases','--no-aliases'],['query','x','--api-key','bad'],['check','extra']])assert.throws(()=>parseArgs(a));});
+ console.log('KNOWLEDGE_TEST_OK '+checks.length+' groups; '+registry.length+' records');return checks;
+}
+if(require.main===module)tests(loadKnowledge(),loadKnowledge({useAliases:false}));
+module.exports={tests};

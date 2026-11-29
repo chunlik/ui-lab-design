@@ -1,0 +1,74 @@
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const TAX = require('../samples/taxonomy.js');
+const ROOT = path.resolve(__dirname, '..');
+const CATS = ['motion','feedback','eff','detail','law'];
+const TOPIC_IDS = Object.keys(TAX.TOPICS);
+const TAG_IDS = new Set(Object.keys(TAX.TAGS));
+const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const exists = p => fs.existsSync(p) && fs.statSync(p).isFile();
+const dirFor = id => path.join(ROOT,'samples',id);
+const registry = () => require(path.join(ROOT,'samples','registry.js'));
+const references = () => new Set([...fs.readFileSync(path.join(ROOT,'ATTRIBUTION.md'),'utf8').matchAll(/^\| `([a-z0-9-]+)` \|/gm)].map(m=>m[1]));
+function validateEntry(s, refs = references()) {
+  assert(s && ID.test(s.id || ''), 'Invalid ID');
+  assert(Number.isSafeInteger(s.number) && s.number > 0, `${s.id}: number`);
+  assert(CATS.includes(s.cat), `${s.id}: category`);
+  assert(TOPIC_IDS.includes(s.topic), `${s.id}: invalid topic ${s.topic}`);
+  for (const k of ['nm','ds','use']) assert(typeof s[k]==='string' && s[k].trim() && !s[k].includes('TODO_FOUNDATION'), `${s.id}: ${k}`);
+  assert(Array.isArray(s.tags) && s.tags.length>=2 && s.tags.length<=4 && s.tags.every(t=>TAG_IDS.has(t)), `${s.id}: tags must be 2-4 known IDs`);
+  assert(new Set(s.tags).size===s.tags.length, `${s.id}: duplicate tags`);
+  for (const k of ['keywords']) assert(Array.isArray(s[k]) && s[k].every(t=>typeof t==='string' && t.trim()), `${s.id}: ${k}`);
+  assert(['legacy','standard'].includes(s.profile), `${s.id}: profile`);
+  assert(Array.isArray(s.checkTimes) && s.checkTimes.length && s.checkTimes.every(n=>Number.isSafeInteger(n)&&n>=0), `${s.id}: checkTimes`);
+  assert(new Set(s.checkTimes).size === s.checkTimes.length && s.checkTimes.includes(0), `${s.id}: times must include 0 and be unique`);
+  assert(s.source && refs.has(s.source.referenceId) && s.source.included===false && s.source.observation && typeof s.source.observation.mode==='string', `${s.id}: invalid reference attribution`);
+  const o=s.source.observation; if(o.mode==='frame-range') assert(Number.isSafeInteger(o.n0)&&Number.isSafeInteger(o.n1)&&o.n0>=0&&o.n1>=o.n0, `${s.id}: frame window`);
+  if (s.profile === 'standard' && s.kind !== 'static') {
+    assert(Number.isSafeInteger(s.cycleMs)&&s.cycleMs>0, `${s.id}: cycle`);
+    assert(Number.isSafeInteger(s.previewTimeMs)&&s.previewTimeMs>=0&&s.previewTimeMs<s.cycleMs, `${s.id}: preview`);
+    for (const t of [s.previewTimeMs,s.cycleMs,s.cycleMs+1,2*s.cycleMs]) assert(s.checkTimes.includes(t), `${s.id}: missing time ${t}`);
+  } else if (s.profile === 'legacy') {
+    assert(s.cycleMs===null || (Number.isSafeInteger(s.cycleMs)&&s.cycleMs>0), `${s.id}: legacy cycle`);
+    assert(s.previewTimeMs===null || (Number.isSafeInteger(s.previewTimeMs)&&s.previewTimeMs>=0 && (s.cycleMs===null||s.previewTimeMs<s.cycleMs)), `${s.id}: legacy preview`);
+  }
+  if (s.number>40) assert(s.profile==='standard', `${s.id}: new samples must be standard`);
+  assert(s.kind === undefined || s.kind === 'motion' || s.kind === 'static', `${s.id}: kind`);
+  if (s.kind === 'static') {
+    assert.equal(s.profile, 'standard', `${s.id}: static must be standard`);
+    assert.equal(s.cycleMs, null, `${s.id}: static cycle must be null`);
+    assert.equal(s.previewTimeMs, 0, `${s.id}: static preview must be 0`);
+    assert.deepEqual(s.checkTimes, [0, 1, 1000], `${s.id}: static checkTimes must be [0,1,1000]`);
+  }
+  const d=dirFor(s.id);
+  for (const f of ['index.html','README.md']) {
+    const p=path.join(d,f); assert(exists(p), `${s.id}: missing ${f}`);
+    const text=fs.readFileSync(p,'utf8'); assert(!text.includes('TODO_FOUNDATION'), `${s.id}: unfinished ${f}`);
+  }
+  const spec=fs.readFileSync(path.join(d,'README.md'),'utf8');
+  assert(spec.includes('產品移植指引'), `${s.id}: no product guidance`);
+}
+function validate(list=registry()) {
+  assert(Array.isArray(list)&&list.length>0,'Registry missing');
+  const refs=references();
+  const ids=new Set(), numbers=new Set();
+  for(const s of list) {validateEntry(s,refs); assert(!ids.has(s.id),`Duplicate id ${s.id}`); assert(!numbers.has(s.number),`Duplicate number ${s.number}`); ids.add(s.id); numbers.add(s.number); assert(!exists(path.join(dirFor(s.id),'metadata.draft.json')),`${s.id}: remove draft metadata on registration`);}
+  assert(list.every((s,i)=>i===0||list[i-1].number<s.number),'Registry must be ordered by stable number');
+  const disk=fs.readdirSync(path.join(ROOT,'samples'),{withFileTypes:true}).filter(x=>x.isDirectory()&&x.name!=='_template').map(x=>x.name).sort();
+  assert.deepEqual([...ids].sort(),disk,'Directory/registry mismatch (unregistered drafts block full check)');
+  return list;
+}
+const cell=s=>String(s).replace(/[\r\n]+/g,' ').replace(/\|/g,'\\|');
+function renderIndex(list) {
+  const lines=['# samples/INDEX.md — AI 重用入口','','<!-- GENERATED by node tools/registry-tools.cjs generate; do not edit -->','','先搜尋名稱、標籤與適用情境，再讀規格中的「產品移植指引」，核對 Demo，沿用目標框架。不要複製展示用循環、假資料或整個頁面。若無合適範例，不要硬套；新增樣本先完成規格與來源審查。','',`共 ${list.length} 個樣本；設計法則 ${list.filter(s=>s.cat==='law').length} 個。`,'','| # | Sample | Topic | Tags / Keywords | 設計目的與示範 | 適用情境 | 規格 |','|---:|---|---|---|---|---|---|'];
+  for(const s of list) lines.push(`| ${s.number} | ${cell(s.nm)} (${s.id}) | ${cell(TAX.TOPICS[s.topic].label)} (${s.topic}) | ${cell([...s.tags.map(t=>`${TAX.TAGS[t].label}(${t})`),...s.keywords].join(', '))} | ${cell(s.ds)} | ${cell(s.use)} | [Spec](${s.id}/README.md) · [Demo](${s.id}/index.html) |`);
+  lines.push('','## 通用慣例','','Demo 單檔自包含；來源觀察、估計與現行實作分開。`?t=毫秒&pause=1` 僅供展示對幀。文件與實作不一致時先回報，不猜測參數。','');
+  return lines.join('\n');
+}
+function checkIndex(list) {assert(fs.readFileSync(path.join(ROOT,'samples','INDEX.md'),'utf8').replace(/\r\n/g,'\n')===renderIndex(list),'INDEX.md stale; run generate');}
+if(require.main===module) {
+  try {const cmd=process.argv[2]; assert(['generate','check'].includes(cmd),'usage: node tools/registry-tools.cjs generate|check');const list=validate();if(cmd==='generate')fs.writeFileSync(path.join(ROOT,'samples','INDEX.md'),renderIndex(list),'utf8');else {checkIndex(list);require('./agent-briefs.cjs').check(ROOT,list);}console.log(`PASS ${list.length} registered; ${list.filter(s=>s.cat==='law').length} design laws`);}catch(e){console.error(e.message);process.exitCode=1;}
+}
+module.exports={ROOT,ID,dirFor,registry,validateEntry,validate,renderIndex,checkIndex};

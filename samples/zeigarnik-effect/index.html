@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zeigarnik effect — 蔡格尼克效應</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center;
+    background: #F5F4EF; font-family: system-ui, -apple-system, sans-serif;
+    padding: 16px;
+  }
+  .card { position: relative; background: #fff; border-radius: 16px; padding: 16px 22px 20px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.15); max-width: 100%; width: 678px; }
+  .panels { display: flex; gap: 14px; justify-content: center; }
+  .panel { flex: 1 1 300px; max-width: 310px; min-width: 0; height: 190px; border-radius: 10px;
+    position: relative; overflow: hidden; background: #F5F4EF radial-gradient(#E3E1D6 1px, transparent 1px) 0 0/12px 12px; }
+  .panel > h2 { position: absolute; top: 10px; left: 14px; margin: 0; font-size: 13px; color: #1c1c1c; z-index: 2; }
+  .panel > p  { position: absolute; top: 26px; left: 14px; margin: 0; font-size: 10px; color: #6B6759; z-index: 2; }
+  
+
+  .stage { position: absolute; left: 0; right: 0; top: 38px; bottom: 4px; display: grid; place-items: center; }
+
+  .shop { width: 172px; background: #fff; border: 1px solid #E3E1D6; border-radius: 8px;
+    padding: 9px 10px 8px; box-shadow: 0 2px 6px rgba(0,0,0,.05); z-index: 1; }
+  .shop-head { display: flex; justify-content: space-between; align-items: baseline; }
+  .shop-head h3 { margin: 0; font-size: 10px; color: #1C1C1C; letter-spacing: -.1px; }
+  .shop-head .count { font-size: 7.5px; color: #8C887B; font-weight: 400; }
+  .items { margin-top: 6px; display: flex; flex-direction: column; gap: 4px; }
+  .item { display: flex; align-items: center; gap: 6px; height: 15px; font-size: 7.5px; color: #1C1C1C; }
+  .dot { width: 4px; height: 4px; border-radius: 50%; background: #B9B5A8; margin-left: 2px; flex: 0 0 4px; }
+  .cb { width: 12px; height: 12px; border: 1.2px solid #D5D2C8; border-radius: 50%;
+    background: #fff; position: relative; flex: 0 0 12px; }
+  .tick { position: absolute; left: 3.1px; top: 3.3px; width: 5px; height: 2.6px;
+    border-left: 1.3px solid #fff; border-bottom: 1.3px solid #fff;
+    transform: rotate(-45deg) scale(.4); opacity: 0; }
+
+  /* 循環 2200ms：0–400ms 未完成、400/470/540ms 依序打勾（各 160ms）、
+     700–880ms 顯示 3 of 5、880–1900ms 停留、1900–2050ms 全部同步清除、
+     2050–2200ms 回到 Before。進場 offset 寫進各自 keyframe；animation-delay
+     只留給 ?t= hook，避免延遲把整個循環（含 reset）往後推。 */
+  .run .after .item.anim:nth-child(1) { animation: rowText1 2200ms infinite; }
+  .run .after .item.anim:nth-child(1) .cb { animation: cbState1 2200ms infinite; }
+  .run .after .item.anim:nth-child(1) .tick { animation: tickPop1 2200ms infinite; }
+  .run .after .item.anim:nth-child(2) { animation: rowText2 2200ms infinite; }
+  .run .after .item.anim:nth-child(2) .cb { animation: cbState2 2200ms infinite; }
+  .run .after .item.anim:nth-child(2) .tick { animation: tickPop2 2200ms infinite; }
+  .run .after .item.anim:nth-child(3) { animation: rowText3 2200ms infinite; }
+  .run .after .item.anim:nth-child(3) .cb { animation: cbState3 2200ms infinite; }
+  .run .after .item.anim:nth-child(3) .tick { animation: tickPop3 2200ms infinite; }
+  .run .after .count.anim { animation: countIn 2200ms infinite; }
+
+  @keyframes rowText1 {
+    0%, 18.18% { color: #1C1C1C; animation-timing-function: cubic-bezier(0,0,0.2,1); }
+    25.45% { color: #8C887B; }
+    86.36% { color: #8C887B; animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    93.18%, 100% { color: #1C1C1C; }
+  }
+  @keyframes cbState1 {
+    0%, 18.18% { background: #fff; border-color: #D5D2C8; animation-timing-function: cubic-bezier(0,0,0.2,1); }
+    25.45% { background: #285AC7; border-color: #285AC7; }
+    86.36% { background: #285AC7; border-color: #285AC7; animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    93.18%, 100% { background: #fff; border-color: #D5D2C8; }
+  }
+  @keyframes tickPop1 {
+    0%, 18.18% { opacity: 0; transform: rotate(-45deg) scale(.4); animation-timing-function: cubic-bezier(0,0,0.2,1); }
+    25.45% { opacity: 1; transform: rotate(-45deg) scale(1); }
+    86.36% { opacity: 1; transform: rotate(-45deg) scale(1); animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    93.18%, 100% { opacity: 0; transform: rotate(-45deg) scale(.4); }
+  }
+  @keyframes rowText2 {
+    0%, 21.36% { color: #1C1C1C; animation-timing-function: cubic-bezier(0,0,0.2,1); }
+    28.64% { color: #8C887B; }
+    86.36% { color: #8C887B; animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    93.18%, 100% { color: #1C1C1C; }
+  }
+  @keyframes cbState2 {
+    0%, 21.36% { background: #fff; border-color: #D5D2C8; animation-timing-function: cubic-bezier(0,0,0.2,1); }
+    28.64% { background: #285AC7; border-color: #285AC7; }
+    86.36% { background: #285AC7; border-color: #285AC7; animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    93.18%, 100% { background: #fff; border-color: #D5D2C8; }
+  }
+  @keyframes tickPop2 {
+    0%, 21.36% { opacity: 0; transform: rotate(-45deg) scale(.4); animation-timing-function: cubic-bezier(0,0,0.2,1); }
+    28.64% { opacity: 1; transform: rotate(-45deg) scale(1); }
+    86.36% { opacity: 1; transform: rotate(-45deg) scale(1); animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    93.18%, 100% { opacity: 0; transform: rotate(-45deg) scale(.4); }
+  }
+  @keyframes rowText3 {
+    0%, 24.55% { color: #1C1C1C; animation-timing-function: cubic-bezier(0,0,0.2,1); }
+    31.82% { color: #8C887B; }
+    86.36% { color: #8C887B; animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    93.18%, 100% { color: #1C1C1C; }
+  }
+  @keyframes cbState3 {
+    0%, 24.55% { background: #fff; border-color: #D5D2C8; animation-timing-function: cubic-bezier(0,0,0.2,1); }
+    31.82% { background: #285AC7; border-color: #285AC7; }
+    86.36% { background: #285AC7; border-color: #285AC7; animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    93.18%, 100% { background: #fff; border-color: #D5D2C8; }
+  }
+  @keyframes tickPop3 {
+    0%, 24.55% { opacity: 0; transform: rotate(-45deg) scale(.4); animation-timing-function: cubic-bezier(0,0,0.2,1); }
+    31.82% { opacity: 1; transform: rotate(-45deg) scale(1); }
+    86.36% { opacity: 1; transform: rotate(-45deg) scale(1); animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    93.18%, 100% { opacity: 0; transform: rotate(-45deg) scale(.4); }
+  }
+  @keyframes countIn {
+    0%, 31.82% { opacity: 0; transform: translateY(2px); animation-timing-function: cubic-bezier(0,0,0.2,1); }
+    40% { opacity: 1; transform: translateY(0); }
+    86.36% { opacity: 1; transform: translateY(0); animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    93.18%, 100% { opacity: 0; transform: translateY(2px); }
+  }
+
+  @media (max-width: 640px) {
+    body { padding: 12px; }
+    .card { width: 100%; max-width: 384px; }
+    .panels { flex-direction: column; align-items: center; }
+    .panel { flex: 0 0 auto; width: 100%; max-width: 340px; height: 190px; }
+  }
+
+  body.embed { padding: 0; min-height: 0; display: block; }
+  body.embed .card { width: 678px; height: 226px; padding: 16px 22px 20px;
+    border-radius: 0; box-shadow: none; max-width: none; }
+  body.embed .panels { flex-wrap: nowrap; justify-content: flex-start; }
+  body.embed .panel { flex: 0 0 310px; width: 310px; max-width: none; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="panels" id="stage">
+      <section class="panel before">
+        <h2>Before</h2><p>全部未完成</p>
+        <div class="stage"><div class="shop">
+          <div class="shop-head"><h3>Set up your shop</h3></div>
+          <div class="items">
+            <div class="item"><span class="dot"></span>Create account</div>
+            <div class="item"><span class="dot"></span>Add your logo</div>
+            <div class="item"><span class="dot"></span>Pick a theme</div>
+            <div class="item"><span class="dot"></span>Add a product</div>
+            <div class="item"><span class="dot"></span>Connect payments</div>
+          </div>
+        </div></div>
+      </section>
+      <section class="panel after">
+        <h2>After</h2><p>3 of 5 完成</p>
+        <div class="stage"><div class="shop">
+          <div class="shop-head"><h3>Set up your shop</h3><span class="count anim">3 of 5</span></div>
+          <div class="items">
+            <div class="item anim">
+              <span class="cb anim"><span class="tick anim"></span></span>Create account
+            </div>
+            <div class="item anim">
+              <span class="cb anim"><span class="tick anim"></span></span>Add your logo
+            </div>
+            <div class="item anim">
+              <span class="cb anim"><span class="tick anim"></span></span>Pick a theme
+            </div>
+            <div class="item"><span class="cb"></span>Add a product</div>
+            <div class="item"><span class="cb"></span>Connect payments</div>
+          </div>
+        </div></div>
+      </section>
+    </div>
+  </div>
+  <script>
+    const q = new URLSearchParams(location.search);
+    if (q.has('embed')) document.body.classList.add('embed');
+
+    const stage = document.getElementById('stage');
+    function run() {
+      stage.classList.remove('run');
+      void stage.offsetWidth;
+      stage.classList.add('run');
+    }
+    run();
+
+    if (q.has('t')) {
+      const delay = -Number(q.get('t'));
+      const paused = q.has('pause') ? 'paused' : 'running';
+      document.querySelectorAll('.anim').forEach(el => {
+        el.style.animationDelay = `${delay}ms`;
+        el.style.animationPlayState = paused;
+      });
+    }
+  </script>
+</body>
+</html>

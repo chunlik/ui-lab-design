@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tesler's law — 泰斯勒定律</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center;
+    background: #F5F4EF; font-family: system-ui, -apple-system, sans-serif;
+    padding: 16px;
+  }
+  .card { position: relative; background: #fff; border-radius: 16px; padding: 16px 22px 20px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.15); max-width: 100%; width: 678px; }
+  .panels { display: flex; gap: 14px; justify-content: center; }
+  .panel { flex: 1 1 300px; max-width: 310px; min-width: 0; height: 190px; border-radius: 10px;
+    position: relative; overflow: hidden; background: #F5F4EF radial-gradient(#E3E1D6 1px, transparent 1px) 0 0/12px 12px; }
+  .panel > h2 { position: absolute; top: 10px; left: 14px; margin: 0; font-size: 13px; color: #1c1c1c; z-index: 2; }
+  .panel > p  { position: absolute; top: 26px; left: 14px; margin: 0; font-size: 10px; color: #6B6759; z-index: 2; }
+  
+
+  .stage { position: absolute; left: 0; right: 0; top: 38px; bottom: 4px; display: grid; place-items: center; }
+
+  .settings { width: 164px; display: flex; flex-direction: column; gap: 7px; z-index: 1; }
+  .setting label { display: block; font-size: 7.5px; font-weight: 600; color: #1C1C1C; margin-bottom: 3px; }
+  .box { height: 21px; border: 1px solid #D9D5C9; border-radius: 4px; background: #fff;
+    display: flex; align-items: center; padding: 0 6px; position: relative; }
+  .box .old { font-size: 7.5px; color: #8C887B; white-space: nowrap; }
+  .box .new { position: absolute; left: 6px; top: 0; bottom: 0; display: flex; align-items: center;
+    font-size: 7.5px; color: #1C1C1C; white-space: nowrap; opacity: 0; }
+  .chev { position: absolute; right: 7px; top: 7px; width: 6px; height: 6px;
+    border-right: 1.2px solid #8C887B; border-bottom: 1.2px solid #8C887B; transform: rotate(45deg); }
+  .check { position: absolute; right: 7px; top: 8px; width: 8px; height: 4px;
+    border-left: 1.5px solid #2E9E5B; border-bottom: 1.5px solid #2E9E5B;
+    transform: rotate(-45deg) scale(.8); opacity: 0; }
+
+  .box.focus { border-color: #285AC7; box-shadow: 0 0 0 2px rgba(40,90,199,.14); }
+  .menu { margin-top: 3px; border: 1px solid #E3E1D6; border-radius: 5px; background: #fff;
+    box-shadow: 0 4px 10px rgba(0,0,0,.08); overflow: hidden; }
+  .opt { height: 13px; line-height: 13px; padding: 0 6px; font-size: 7px; color: #4A4740; white-space: nowrap; }
+  .opt + .opt { border-top: 1px solid #F0EEE6; }
+
+  /* 循環 2000ms：0–400ms 空白、400/480/560ms 依序預填（各 150ms）、
+     710–1750ms 停留、1750–1950ms 全部同步還原、1950–2000ms 回到 Before。
+     進場 offset 寫進各自 keyframe；animation-delay 只留給 ?t= hook。 */
+  .run .after .setting:nth-child(1) .old.anim,
+  .run .after .setting:nth-child(1) .chev.anim { animation: fadeOld1 2000ms infinite; }
+  .run .after .setting:nth-child(1) .new.anim { animation: fadeNew1 2000ms infinite; }
+  .run .after .setting:nth-child(1) .check.anim { animation: popCheck1 2000ms infinite; }
+  .run .after .setting:nth-child(2) .old.anim,
+  .run .after .setting:nth-child(2) .chev.anim { animation: fadeOld2 2000ms infinite; }
+  .run .after .setting:nth-child(2) .new.anim { animation: fadeNew2 2000ms infinite; }
+  .run .after .setting:nth-child(2) .check.anim { animation: popCheck2 2000ms infinite; }
+  .run .after .setting:nth-child(3) .old.anim,
+  .run .after .setting:nth-child(3) .chev.anim { animation: fadeOld3 2000ms infinite; }
+  .run .after .setting:nth-child(3) .new.anim { animation: fadeNew3 2000ms infinite; }
+  .run .after .setting:nth-child(3) .check.anim { animation: popCheck3 2000ms infinite; }
+
+  @keyframes fadeOld1 {
+    0%, 20% { opacity: 1; animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    27.5% { opacity: 0; }
+    87.5% { opacity: 0; animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    97.5%, 100% { opacity: 1; }
+  }
+  @keyframes fadeNew1 {
+    0%, 20% { opacity: 0; animation-timing-function: cubic-bezier(0,0,0.2,1); }
+    27.5% { opacity: 1; }
+    87.5% { opacity: 1; animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    97.5%, 100% { opacity: 0; }
+  }
+  @keyframes popCheck1 {
+    0%, 20% { opacity: 0; transform: rotate(-45deg) scale(.8); animation-timing-function: cubic-bezier(0,0,0.2,1); }
+    27.5% { opacity: 1; transform: rotate(-45deg) scale(1); }
+    87.5% { opacity: 1; transform: rotate(-45deg) scale(1); animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    97.5%, 100% { opacity: 0; transform: rotate(-45deg) scale(.8); }
+  }
+  @keyframes fadeOld2 {
+    0%, 24% { opacity: 1; animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    31.5% { opacity: 0; }
+    87.5% { opacity: 0; animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    97.5%, 100% { opacity: 1; }
+  }
+  @keyframes fadeNew2 {
+    0%, 24% { opacity: 0; animation-timing-function: cubic-bezier(0,0,0.2,1); }
+    31.5% { opacity: 1; }
+    87.5% { opacity: 1; animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    97.5%, 100% { opacity: 0; }
+  }
+  @keyframes popCheck2 {
+    0%, 24% { opacity: 0; transform: rotate(-45deg) scale(.8); animation-timing-function: cubic-bezier(0,0,0.2,1); }
+    31.5% { opacity: 1; transform: rotate(-45deg) scale(1); }
+    87.5% { opacity: 1; transform: rotate(-45deg) scale(1); animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    97.5%, 100% { opacity: 0; transform: rotate(-45deg) scale(.8); }
+  }
+  @keyframes fadeOld3 {
+    0%, 28% { opacity: 1; animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    35.5% { opacity: 0; }
+    87.5% { opacity: 0; animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    97.5%, 100% { opacity: 1; }
+  }
+  @keyframes fadeNew3 {
+    0%, 28% { opacity: 0; animation-timing-function: cubic-bezier(0,0,0.2,1); }
+    35.5% { opacity: 1; }
+    87.5% { opacity: 1; animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    97.5%, 100% { opacity: 0; }
+  }
+  @keyframes popCheck3 {
+    0%, 28% { opacity: 0; transform: rotate(-45deg) scale(.8); animation-timing-function: cubic-bezier(0,0,0.2,1); }
+    35.5% { opacity: 1; transform: rotate(-45deg) scale(1); }
+    87.5% { opacity: 1; transform: rotate(-45deg) scale(1); animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    97.5%, 100% { opacity: 0; transform: rotate(-45deg) scale(.8); }
+  }
+
+  @media (max-width: 640px) {
+    body { padding: 12px; }
+    .card { width: 100%; max-width: 384px; }
+    .panels { flex-direction: column; align-items: center; }
+    .panel { flex: 0 0 auto; width: 100%; max-width: 340px; height: 190px; }
+  }
+
+  body.embed { padding: 0; min-height: 0; display: block; }
+  body.embed .card { width: 678px; height: 226px; padding: 16px 22px 20px;
+    border-radius: 0; box-shadow: none; max-width: none; }
+  body.embed .panels { flex-wrap: nowrap; justify-content: flex-start; }
+  body.embed .panel { flex: 0 0 310px; width: 310px; max-width: none; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="panels" id="stage">
+      <section class="panel before">
+        <h2>Before</h2><p>手動逐項選擇</p>
+        <div class="stage"><div class="settings">
+          <div class="setting">
+            <label>Time zone</label>
+            <div class="box focus">
+              <span class="old">Select...</span>
+              <span class="chev"></span>
+            </div>
+            <div class="menu">
+              <div class="opt">UTC−12:00 Baker Island</div>
+              <div class="opt">UTC−11:00 Pago Pago</div>
+              <div class="opt">UTC−10:00 Honolulu</div>
+              <div class="opt">UTC−09:00 Anchorage</div>
+              <div class="opt">UTC−08:00 Los Angeles</div>
+            </div>
+          </div>
+        </div></div>
+      </section>
+      <section class="panel after">
+        <h2>After</h2><p>系統預填</p>
+        <div class="stage"><div class="settings">
+          <div class="setting">
+            <label>Time zone</label>
+            <div class="box">
+              <span class="old anim">Select...</span>
+              <span class="new anim">New York (UTC−5)</span>
+              <span class="chev anim"></span>
+              <span class="check anim"></span>
+            </div>
+          </div>
+          <div class="setting">
+            <label>Language</label>
+            <div class="box">
+              <span class="old anim">Select...</span>
+              <span class="new anim">English (US)</span>
+              <span class="chev anim"></span>
+              <span class="check anim"></span>
+            </div>
+          </div>
+          <div class="setting">
+            <label>Currency</label>
+            <div class="box">
+              <span class="old anim">Select...</span>
+              <span class="new anim">US dollar ($)</span>
+              <span class="chev anim"></span>
+              <span class="check anim"></span>
+            </div>
+          </div>
+        </div></div>
+      </section>
+    </div>
+  </div>
+  <script>
+    const q = new URLSearchParams(location.search);
+    if (q.has('embed')) document.body.classList.add('embed');
+
+    const stage = document.getElementById('stage');
+    function run() {
+      stage.classList.remove('run');
+      void stage.offsetWidth;
+      stage.classList.add('run');
+    }
+    run();
+
+    if (q.has('t')) {
+      const delay = -Number(q.get('t'));
+      const paused = q.has('pause') ? 'paused' : 'running';
+      document.querySelectorAll('.anim').forEach(el => {
+        el.style.animationDelay = `${delay}ms`;
+        el.style.animationPlayState = paused;
+      });
+    }
+  </script>
+</body>
+</html>

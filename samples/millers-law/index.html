@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Miller's Law — 分塊</title>
+<style>
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center;
+    background: #F5F4EF; font-family: system-ui, -apple-system, sans-serif;
+  }
+  .card {
+    position: relative;
+    background: #fff; border-radius: 16px; padding: 16px 22px 20px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.4);
+  }
+  .panels { display: flex; gap: 14px; }
+  .panel { width: 310px; height: 190px; border-radius: 10px; position: relative; overflow: hidden;
+    background: #F5F4EF;
+    background-image: radial-gradient(#E3E1D6 1px, transparent 1px);
+    background-size: 12px 12px; }
+  .panel h2 { margin: 12px 14px 0; font-size: 14px; color: #1c1c1c; }
+  .panel p  { margin: 2px 14px 0; font-size: 11px; color: #6B6759; }
+  .fields { position: absolute; left: 16px; right: 16px; top: 36%; }
+  .fgroup { margin-bottom: 12px; }
+  .fgroup small { display: block; font-size: 10px; color: #6B6759; margin-bottom: 4px; }
+  .fgroup .val {
+    font-family: ui-monospace, monospace; font-size: 14px; color: #1c1c1c;
+    background: #fff; border-radius: 8px; padding: 7px 10px;
+    border: 1px solid #DDDBD2; white-space: nowrap;
+  }
+  .hl { background: #F2B27E; border-radius: 3px; }
+
+  /* 1800ms 循環:0–22.2% 連續 → 22.2% 分塊+高亮 → 44.4% 高亮退 → hold → 重置 */
+  .run .chunk.anim { animation: chunk 1800ms infinite steps(1); }
+  @keyframes chunk {
+    0%, 22.2%    { --t: "ABCDEFGHIJKLMNOP"; }
+    22.3%, 91%   { --t: "ABCD EFGH IJKL MNOP"; }
+    92%, 100%    { --t: "ABCDEFGHIJKLMNOP"; }
+  }
+  .run .chunk2.anim { animation: chunk2 1800ms infinite steps(1); }
+  @keyframes chunk2 {
+    0%, 38.9%    { --t2: "ABCDEFGHIJ"; }
+    39%, 91%     { --t2: "ABC DEF GHIJ"; }
+    92%, 100%    { --t2: "ABCDEFGHIJ"; }
+  }
+  .run .hl.anim { animation: hl 1800ms infinite; }
+  @keyframes hl {
+    0%, 22.2%    { opacity: 0; }
+    23%          { opacity: 1; }
+    44.4%, 100%  { opacity: 0; }
+  }
+  .chunktxt::after { content: var(--t, "ABCDEFGHIJKLMNOP"); }
+  .chunktxt2::after { content: var(--t2, "ABCDEFGHIJ"); }
+
+
+/* Phase 3 — narrow standalone only; no effect on embed or desktop. */
+html.legacy-mobile body { box-sizing: border-box; padding: 8px; grid-template-columns: minmax(0, 1fr); }
+html.legacy-mobile .card { width: max-content; }
+html.legacy-mobile .panels { flex-direction: column; }
+html.legacy-mobile .pose-legend { display: block; }
+.pose-legend { display: none; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="panels" id="stage">
+      <section class="panel">
+        <h2>Before</h2><p>Raw</p>
+        <div class="fields">
+          <div class="fgroup"><small>Reference code</small><div class="val">ABCDEFGHIJKLMNOP</div></div>
+          <div class="fgroup"><small>Short code</small><div class="val">ABCDEFGHIJ</div></div>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>After</h2><p>Chunked</p>
+        <div class="fields">
+          <div class="fgroup"><small>Reference code</small><div class="val chunktxt chunk anim">​<i class="hl anim" style="position:absolute"></i></div></div>
+          <div class="fgroup"><small>Short code</small><div class="val chunktxt2 chunk2 anim"></div></div>
+        </div>
+      </section>
+    </div>
+  </div>
+  <script>
+    // 高亮:直接罩在 After 參考代碼文字後面(寬度近似)
+    const hl = document.querySelector('.hl');
+    hl.style.left = '10px'; hl.style.top = '7px'; hl.style.width = '120px'; hl.style.height = '17px';
+    hl.style.position = 'absolute';
+
+    const stage = document.getElementById('stage');
+    function run() {
+      stage.classList.remove('run');
+      void stage.offsetWidth;
+      stage.classList.add('run');
+    }
+    run();
+
+    const q = new URLSearchParams(location.search);
+    if (q.has('t')) {
+      const delay = -Number(q.get('t'));
+      const paused = q.has('pause') ? 'paused' : 'running';
+      document.querySelectorAll('.anim').forEach(el => {
+        el.style.animationDelay = delay + 'ms';
+        el.style.animationPlayState = paused;
+      });
+    }
+  </script>
+
+<script>
+/* Phase 3 — narrow standalone fit; embed and desktop keep original geometry. */
+(() => {
+  const params = new URLSearchParams(location.search);
+  if (params.get('embed') === '1') return;
+  const card = document.querySelector('.card');
+  if (!card) return;
+  const root = document.documentElement;
+  const narrow = matchMedia('(max-width: 677px)');
+  const single = document.querySelectorAll('.panel').length === 1;
+  const naturalWidth = single ? 678 : 354;
+  function fitLegacyMobile() {
+    root.classList.toggle('legacy-mobile', narrow.matches);
+    if (!narrow.matches) { card.style.removeProperty('zoom'); return; }
+    const available = root.clientWidth - 16;
+    if (available <= 0) return;
+    card.style.zoom = String(Math.min(1, available / naturalWidth));
+  }
+  window.addEventListener('resize', fitLegacyMobile);
+  fitLegacyMobile();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Law of common region — 共同區域法則</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center;
+    background: #F5F4EF; font-family: system-ui, -apple-system, sans-serif;
+    padding: 16px;
+  }
+  .card { position: relative; background: #fff; border-radius: 16px; padding: 16px 22px 20px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.15); max-width: 100%; width: 678px; }
+  .panels { display: flex; gap: 14px; justify-content: center; }
+  .panel { flex: 1 1 300px; max-width: 310px; min-width: 0; height: 190px; border-radius: 10px;
+    position: relative; overflow: hidden; background: #F5F4EF radial-gradient(#E3E1D6 1px, transparent 1px) 0 0/12px 12px; }
+  .panel > h2 { position: absolute; top: 10px; left: 14px; margin: 0; font-size: 13px; color: #1c1c1c; z-index: 2; }
+  .panel > p  { position: absolute; top: 26px; left: 14px; margin: 0; font-size: 10px; color: #6B6759; z-index: 2; }
+  
+
+  .stage { position: absolute; left: 0; right: 0; top: 38px; bottom: 4px; display: grid; place-items: center; }
+
+  .editor { width: 250px; height: 124px; background: #fff; border: 1px solid #E3E1D6;
+    border-radius: 8px; padding: 8px 10px; box-shadow: 0 2px 6px rgba(0,0,0,.05);
+    display: flex; flex-direction: column; gap: 6px; }
+  .toolbar { position: relative; width: 210px; height: 28px; display: grid;
+    grid-template-columns: repeat(7, 30px); margin: 0 auto; }
+  .region { position: absolute; top: 1px; height: 26px; border-radius: 6px;
+    background: #E0E2E9; opacity: 0; pointer-events: none; z-index: 0; }
+  .region-format { left: 0; width: 118px; }
+  .region-align { left: 122px; width: 88px; }
+  .tool { position: relative; z-index: 1; display: grid; place-items: center;
+    font-size: 11px; font-weight: 600; color: #1C1C1C; height: 28px; }
+  .tool svg { width: 12px; height: 12px; }
+  .divider { height: 1px; background: #E3E1D6; }
+  .notes { font-size: 8px; color: #4A4740; line-height: 1.4; }
+  .notes .t { font-weight: 600; color: #1C1C1C; margin-bottom: 2px; }
+
+  /* 循環 1600ms：0–400ms 無區域、400–580ms 淡入、580–1200ms 停留、
+     1200–1400ms 淡出、1400–1600ms Before 停留 */
+  .run .after .region.anim { animation: showRegion 1600ms infinite; }
+  @keyframes showRegion {
+    0%, 25% { opacity: 0; animation-timing-function: cubic-bezier(0,0,0.2,1); }
+    36.25% { opacity: 1; }
+    75% { opacity: 1; animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    87.5%, 100% { opacity: 0; }
+  }
+
+  @media (max-width: 640px) {
+    body { padding: 12px; }
+    .card { width: 100%; max-width: 384px; }
+    .panels { flex-direction: column; align-items: center; }
+    .panel { flex: 0 0 auto; width: 100%; max-width: 340px; height: 190px; }
+  }
+  body.embed { padding: 0; min-height: 0; display: block; }
+  body.embed .card { width: 678px; height: 226px; padding: 16px 22px 20px;
+    border-radius: 0; box-shadow: none; max-width: none; }
+  body.embed .panels { flex-wrap: nowrap; justify-content: flex-start; }
+  body.embed .panel { flex: 0 0 310px; width: 310px; max-width: none; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="panels" id="stage">
+      <section class="panel before">
+        <h2>Before</h2><p>無群組區域</p>
+        <div class="stage"><div class="editor">
+          <div class="toolbar">
+            <span class="tool">B</span><span class="tool"><i>I</i></span><span class="tool"><u>U</u></span><span class="tool"><s>S</s></span>
+            <span class="tool"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 3H14 M2 6H9 M2 9H14 M2 12H9"/></svg></span>
+            <span class="tool"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 3H14 M4.5 6H11.5 M2 9H14 M4.5 12H11.5"/></svg></span>
+            <span class="tool"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 3H14 M7 6H14 M2 9H14 M7 12H14"/></svg></span>
+          </div>
+          <div class="divider"></div>
+          <div class="notes"><div class="t">Weekly notes</div>Ship the onboarding hint<br>Review the pricing page<br>Plan the next reel</div>
+        </div></div>
+      </section>
+      <section class="panel after">
+        <h2>After</h2><p>共同區域</p>
+        <div class="stage"><div class="editor">
+          <div class="toolbar">
+            <span class="region region-format anim"></span>
+            <span class="region region-align anim"></span>
+            <span class="tool">B</span><span class="tool"><i>I</i></span><span class="tool"><u>U</u></span><span class="tool"><s>S</s></span>
+            <span class="tool"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 3H14 M2 6H9 M2 9H14 M2 12H9"/></svg></span>
+            <span class="tool"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 3H14 M4.5 6H11.5 M2 9H14 M4.5 12H11.5"/></svg></span>
+            <span class="tool"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 3H14 M7 6H14 M2 9H14 M7 12H14"/></svg></span>
+          </div>
+          <div class="divider"></div>
+          <div class="notes"><div class="t">Weekly notes</div>Ship the onboarding hint<br>Review the pricing page<br>Plan the next reel</div>
+        </div></div>
+      </section>
+    </div>
+  </div>
+  <script>
+    const q = new URLSearchParams(location.search);
+    if (q.has('embed')) document.body.classList.add('embed');
+    const stage = document.getElementById('stage');
+    stage.classList.add('run');
+    if (q.has('t')) {
+      const t = Number(q.get('t'));
+      if (Number.isFinite(t) && t >= 0) {
+        document.querySelectorAll('.anim').forEach(el => {
+          el.style.animationDelay = `${-t}ms`;
+          el.style.animationPlayState = q.has('pause') ? 'paused' : 'running';
+        });
+      }
+    }
+  </script>
+</body>
+</html>

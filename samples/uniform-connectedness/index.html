@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uniform connectedness — 一致連結性法則</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center;
+    background: #F5F4EF; font-family: system-ui, -apple-system, sans-serif;
+    padding: 16px;
+  }
+  .card { position: relative; background: #fff; border-radius: 16px; padding: 16px 22px 20px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.15); max-width: 100%; width: 678px; }
+  .panels { display: flex; gap: 14px; justify-content: center; }
+  .panel { flex: 1 1 300px; max-width: 310px; min-width: 0; height: 190px; border-radius: 10px;
+    position: relative; overflow: hidden; background: #F5F4EF radial-gradient(#E3E1D6 1px, transparent 1px) 0 0/12px 12px; }
+  .panel > h2 { position: absolute; top: 10px; left: 14px; margin: 0; font-size: 13px; color: #1c1c1c; z-index: 2; }
+  .panel > p  { position: absolute; top: 26px; left: 14px; margin: 0; font-size: 10px; color: #6B6759; z-index: 2; }
+  
+
+  .stage { position: absolute; left: 0; right: 0; top: 38px; bottom: 4px; display: grid; place-items: center; }
+
+  .order-status { width: 254px; height: 122px; padding: 10px; background: #fff; border: 1px solid #E3E1D6;
+    border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,.05);
+    display: flex; flex-direction: column; justify-content: center; }
+  .order-title { font-size: 11px; line-height: 15px; font-weight: 600; color: #1C1C1C; }
+  .arrival { font-size: 10px; line-height: 14px; color: #6B6759; }
+  .steps { width: 232px; height: 48px; flex: none; margin: 12px auto 0; position: relative;
+    display: grid; grid-template-columns: repeat(4, 58px); }
+  .step { z-index: 1; position: relative; display: flex; flex-direction: column;
+    align-items: center; gap: 4px; }
+  .node { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
+    background: #285AC7; color: #fff; font-size: 13px; font-weight: 600; }
+  .node svg { width: 13px; height: 13px; }
+  .pending .node { background: #fff; color: #8C887B; border: 1px solid #D9D5C9; }
+  .label { font-size: 9px; line-height: 14px; white-space: nowrap; color: #1C1C1C; }
+  .current .label { font-weight: 700; }
+  .track, .progress { position: absolute; left: 29px; top: 10px; height: 4px; border-radius: 2px; z-index: 0; }
+  .track { width: 174px; background: #D9D5C9; opacity: 0; }
+  .progress { width: 0; background: #285AC7; }
+
+  /* 循環 1800ms：0–400ms 無連線、400–700ms 連線、700–1400ms After、
+     1400–1600ms 還原、1600–1800ms Before */
+  .run .after .track.anim { animation: trackIn 1800ms infinite; }
+  .run .after .progress.anim { animation: drawLine 1800ms infinite; }
+  @keyframes trackIn {
+    0%, 22.222222% { opacity: 0; animation-timing-function: cubic-bezier(0,0,0.2,1); }
+    38.888889% { opacity: 1; }
+    77.777778% { opacity: 1; animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    88.888889%, 100% { opacity: 0; }
+  }
+  @keyframes drawLine {
+    0%, 22.222222% { width: 0; animation-timing-function: cubic-bezier(0,0,0.2,1); }
+    38.888889% { width: 116px; }
+    77.777778% { width: 116px; animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    88.888889%, 100% { width: 0; }
+  }
+
+  @media (max-width: 640px) {
+    body { padding: 12px; }
+    .card { width: 100%; max-width: 384px; }
+    .panels { flex-direction: column; align-items: center; }
+    .panel { flex: 0 0 auto; width: 100%; max-width: 340px; height: 190px; }
+  }
+  body.embed { padding: 0; min-height: 0; display: block; }
+  body.embed .card { width: 678px; height: 226px; padding: 16px 22px 20px;
+    border-radius: 0; box-shadow: none; max-width: none; }
+  body.embed .panels { flex-wrap: nowrap; justify-content: flex-start; }
+  body.embed .panel { flex: 0 0 310px; width: 310px; max-width: none; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="panels" id="stage">
+      <section class="panel before">
+        <h2>Before</h2><p>無連線</p>
+        <div class="stage"><div class="order-status">
+          <div class="order-title">Order #4821</div>
+          <div class="arrival">Arriving Thursday</div>
+          <div class="steps">
+            <div class="step done"><span class="node">✓</span><span class="label">Ordered</span></div>
+            <div class="step done"><span class="node">✓</span><span class="label">Packed</span></div>
+            <div class="step done current"><span class="node"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4H10V11H1Z M10 7H13L15 9V11H10 M5 12a1.5 1.5 0 1 0-3 0a1.5 1.5 0 1 0 3 0 M14 12a1.5 1.5 0 1 0-3 0a1.5 1.5 0 1 0 3 0"/></svg></span><span class="label">Shipped</span></div>
+            <div class="step pending"><span class="node"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L8 2L14 5V11L8 14L2 11Z M2 5L8 8L14 5 M8 8V14"/></svg></span><span class="label">Delivered</span></div>
+          </div>
+        </div></div>
+      </section>
+      <section class="panel after">
+        <h2>After</h2><p>連線</p>
+        <div class="stage"><div class="order-status">
+          <div class="order-title">Order #4821</div>
+          <div class="arrival">Arriving Thursday</div>
+          <div class="steps">
+            <span class="track anim"></span>
+            <span class="progress anim"></span>
+            <div class="step done"><span class="node">✓</span><span class="label">Ordered</span></div>
+            <div class="step done"><span class="node">✓</span><span class="label">Packed</span></div>
+            <div class="step done current"><span class="node"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4H10V11H1Z M10 7H13L15 9V11H10 M5 12a1.5 1.5 0 1 0-3 0a1.5 1.5 0 1 0 3 0 M14 12a1.5 1.5 0 1 0-3 0a1.5 1.5 0 1 0 3 0"/></svg></span><span class="label">Shipped</span></div>
+            <div class="step pending"><span class="node"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L8 2L14 5V11L8 14L2 11Z M2 5L8 8L14 5 M8 8V14"/></svg></span><span class="label">Delivered</span></div>
+          </div>
+        </div></div>
+      </section>
+    </div>
+  </div>
+  <script>
+    const q = new URLSearchParams(location.search);
+    if (q.has('embed')) document.body.classList.add('embed');
+    const stage = document.getElementById('stage');
+    stage.classList.add('run');
+    if (q.has('t')) {
+      const t = Number(q.get('t'));
+      if (Number.isFinite(t) && t >= 0) {
+        document.querySelectorAll('.anim').forEach(el => {
+          el.style.animationDelay = `${-t}ms`;
+          el.style.animationPlayState = q.has('pause') ? 'paused' : 'running';
+        });
+      }
+    }
+  </script>
+</body>
+</html>

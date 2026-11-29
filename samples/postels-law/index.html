@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Postel's Law — 收亂的輸入,還乾淨的輸出</title>
+<style>
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center;
+    background: #F5F4EF; font-family: system-ui, -apple-system, sans-serif;
+  }
+  .card {
+    position: relative;
+    background: #fff; border-radius: 16px; padding: 16px 22px 20px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.4);
+  }
+  .panels { display: flex; gap: 14px; }
+  .panel { width: 310px; height: 190px; border-radius: 10px; position: relative; overflow: hidden;
+    background: #F5F4EF;
+    background-image: radial-gradient(#E3E1D6 1px, transparent 1px);
+    background-size: 12px 12px; }
+  .panel h2 { margin: 12px 14px 0; font-size: 14px; color: #1c1c1c; }
+  .panel p  { margin: 2px 14px 0; font-size: 11px; color: #6B6759; }
+  .fields { position: absolute; left: 16px; right: 16px; top: 36%; }
+  .fgroup small { display: block; font-size: 10px; color: #6B6759; margin-bottom: 4px; }
+  .inputbox {
+    position: relative; height: 34px; border-radius: 9px; background: #fff;
+    border: 1.5px solid #1c1c1c; display: flex; align-items: center; padding: 0 10px;
+    overflow: hidden; font-size: 12.5px; color: #1c1c1c;
+  }
+  .typed {
+    font-family: ui-monospace, monospace; font-size: 12px; white-space: nowrap;
+    overflow: hidden; width: 0;
+  }
+  .caret { width: 1.5px; height: 15px; background: #1c1c1c; margin-left: 1px;
+    animation: blink 900ms steps(1) infinite; }
+  @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+  .resicons { position: absolute; right: 8px; top: 50%; translate: 0 -50%; opacity: 0; }
+  .errtext {
+    margin-top: 6px; font-size: 11px; font-weight: 600; color: #C4453A; opacity: 0;
+  }
+  .key {
+    margin-top: 12px; display: inline-block; background: #fff; border: 1px solid #DDDBD2;
+    border-radius: 6px; padding: 4px 10px; font-size: 11px; color: #555;
+  }
+
+  /* 1900ms 循環:0–5.3% hold → 5.3–40% 打字(steps 11)→ 47.4% return 結果 → hold → 重置 */
+  .run .typed.anim { animation: type 1900ms steps(11, end) infinite; }
+  .run .typed.goodswap.anim { animation: typeForgive 1900ms steps(11, end) infinite; }
+  @keyframes type {
+    0%, 5.3%     { width: 0; }
+    40%, 100%    { width: 132px; }
+  }
+  @keyframes typeForgive {
+    0%, 5.3%     { width: 0; --g: "15 jan 2026"; }
+    40%, 47.4%   { width: 132px; --g: "15 jan 2026"; }
+    47.5%, 91%   { width: 190px; --g: "Thursday, 15 January 2026"; }
+    92%, 100%    { width: 0; --g: "15 jan 2026"; }
+  }
+  .run .inputbox.strict.anim { animation: redborder 1900ms infinite; }
+  .run .inputbox.forgive.anim { animation: greenborder 1900ms infinite; }
+  .run .errtext.anim { animation: errin 1900ms infinite; }
+  .run .resicons.bad.anim { animation: badin 1900ms infinite; }
+  .run .resicons.good.anim { animation: goodin 1900ms infinite; }
+  @keyframes redborder {
+    0%, 47.4%    { border-color: #1c1c1c; }
+    48.5%, 91%   { border-color: #C4453A; }
+    92%, 100%    { border-color: #1c1c1c; }
+  }
+  @keyframes greenborder {
+    0%, 47.4%    { border-color: #1c1c1c; }
+    48.5%, 91%   { border-color: #3E9B57; }
+    92%, 100%    { border-color: #1c1c1c; }
+  }
+  @keyframes errin {
+    0%, 50%      { opacity: 0; }
+    53%, 91%     { opacity: 1; }
+    92%, 100%    { opacity: 0; }
+  }
+  @keyframes badin { 0%, 47.4% { opacity: 0; } 48.5%, 91% { opacity: 1; } 92%, 100% { opacity: 0; } }
+  @keyframes goodin { 0%, 47.4% { opacity: 0; } 48.5%, 91% { opacity: 1; } 92%, 100% { opacity: 0; } }
+  .goodswap::after { content: var(--g, "15 jan 2026"); }
+
+
+/* Phase 3 — narrow standalone only; no effect on embed or desktop. */
+html.legacy-mobile body { box-sizing: border-box; padding: 8px; grid-template-columns: minmax(0, 1fr); }
+html.legacy-mobile .card { width: max-content; }
+html.legacy-mobile .panels { flex-direction: column; }
+html.legacy-mobile .pose-legend { display: block; }
+.pose-legend { display: none; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="panels" id="stage">
+      <section class="panel">
+        <h2>Before</h2><p>Strict</p>
+        <div class="fields">
+          <div class="fgroup"><small>Date</small>
+            <div class="inputbox strict anim">
+              <span class="typed anim" style="font-family:ui-monospace,monospace">15 jan 2026</span>
+              <span class="caret"></span>
+              <span class="resicons bad anim"><svg viewBox="0 0 24 24" width="15" height="15"><circle cx="12" cy="12" r="10" fill="#C4453A"/><path d="M12 7v6M12 16.5v.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></span>
+            </div>
+          </div>
+          <div class="errtext anim">Use the format YYYY-MM-DD</div>
+          <div class="key">return ↵</div>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>After</h2><p>Forgiving</p>
+        <div class="fields">
+          <div class="fgroup"><small>Date</small>
+            <div class="inputbox forgive anim">
+              <span class="typed goodswap anim" style="font-family:ui-monospace,monospace"></span>
+              <span class="caret"></span>
+              <span class="resicons good anim"><svg viewBox="0 0 24 24" width="15" height="15"><circle cx="12" cy="12" r="10" fill="#3E9B57"/><path d="M7.5 12.5 10.5 15.5 16.5 8.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></span>
+            </div>
+          </div>
+          <div class="key">return ↵</div>
+        </div>
+      </section>
+    </div>
+  </div>
+  <script>
+    const stage = document.getElementById('stage');
+    function run() {
+      stage.classList.remove('run');
+      void stage.offsetWidth;
+      stage.classList.add('run');
+    }
+    run();
+
+    const q = new URLSearchParams(location.search);
+    if (q.has('t')) {
+      const delay = -Number(q.get('t'));
+      const paused = q.has('pause') ? 'paused' : 'running';
+      document.querySelectorAll('.anim').forEach(el => {
+        el.style.animationDelay = delay + 'ms';
+        el.style.animationPlayState = paused;
+      });
+    }
+  </script>
+
+<script>
+/* Phase 3 — narrow standalone fit; embed and desktop keep original geometry. */
+(() => {
+  const params = new URLSearchParams(location.search);
+  if (params.get('embed') === '1') return;
+  const card = document.querySelector('.card');
+  if (!card) return;
+  const root = document.documentElement;
+  const narrow = matchMedia('(max-width: 677px)');
+  const single = document.querySelectorAll('.panel').length === 1;
+  const naturalWidth = single ? 678 : 354;
+  function fitLegacyMobile() {
+    root.classList.toggle('legacy-mobile', narrow.matches);
+    if (!narrow.matches) { card.style.removeProperty('zoom'); return; }
+    const available = root.clientWidth - 16;
+    if (available <= 0) return;
+    card.style.zoom = String(Math.min(1, available / naturalWidth));
+  }
+  window.addEventListener('resize', fitLegacyMobile);
+  fitLegacyMobile();
+})();
+</script>
+</body>
+</html>

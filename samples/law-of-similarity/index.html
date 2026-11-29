@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Law of similarity — 相似性法則</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center;
+    background: #F5F4EF; font-family: system-ui, -apple-system, sans-serif;
+    padding: 16px;
+  }
+  .card { position: relative; background: #fff; border-radius: 16px; padding: 16px 22px 20px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.15); max-width: 100%; width: 678px; }
+  .panels { display: flex; gap: 14px; justify-content: center; }
+  .panel { flex: 1 1 300px; max-width: 310px; min-width: 0; height: 190px; border-radius: 10px;
+    position: relative; overflow: hidden; background: #F5F4EF radial-gradient(#E3E1D6 1px, transparent 1px) 0 0/12px 12px; }
+  .panel > h2 { position: absolute; top: 10px; left: 14px; margin: 0; font-size: 13px; color: #1c1c1c; z-index: 2; }
+  .panel > p  { position: absolute; top: 26px; left: 14px; margin: 0; font-size: 10px; color: #6B6759; z-index: 2; }
+  
+
+  .stage { position: absolute; left: 0; right: 0; top: 38px; bottom: 4px; display: grid; place-items: center; }
+
+  .actions { display: grid; grid-template-columns: repeat(2, 110px); gap: 10px;
+    width: 230px; height: 90px; }
+  .btn { box-sizing: border-box; width: 110px; height: 40px; border: 1px solid var(--border0);
+    border-radius: var(--r0); background: var(--bg0); color: var(--text0);
+    font: 600 11px system-ui, -apple-system, sans-serif; display: grid; place-items: center;
+    position: relative; cursor: default; }
+  .btn .underline { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%);
+    width: 34px; height: 1px; background: #285AC7; opacity: 1; }
+  .edit { --bg0: #285AC7; --border0: transparent; --r0: 6px; --text0: #fff; }
+  .share { --bg0: #F5F4EF; --border0: #1C1C1C; --r0: 20px; --text0: #1C1C1C; }
+  .copy { --bg0: transparent; --border0: transparent; --r0: 0px; --text0: #285AC7; }
+  .archive { --bg0: #D9DADF; --border0: transparent; --r0: 0px; --text0: #1C1C1C; }
+
+  /* 循環 1600ms：0–400ms 各自樣式、400–640ms 統一、640–1200ms After、
+     1200–1400ms 還原、1400–1600ms Before */
+  .run .after .btn.anim { animation: unify 1600ms infinite; }
+  .run .after .underline.anim { animation: hideLine 1600ms infinite; }
+  @keyframes unify {
+    0%, 25% {
+      background: var(--bg0); border-color: var(--border0); border-radius: var(--r0); color: var(--text0);
+      animation-timing-function: cubic-bezier(0.4,0,0.2,1);
+    }
+    40% { background: #fff; border-color: #D9D5C9; border-radius: 6px; color: #1C1C1C; }
+    75% { background: #fff; border-color: #D9D5C9; border-radius: 6px; color: #1C1C1C;
+      animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    87.5%, 100% { background: var(--bg0); border-color: var(--border0); border-radius: var(--r0); color: var(--text0); }
+  }
+  @keyframes hideLine {
+    0%, 25% { opacity: 1; animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    40%, 75% { opacity: 0; }
+    75% { animation-timing-function: cubic-bezier(0.4,0,0.2,1); }
+    87.5%, 100% { opacity: 1; }
+  }
+
+  @media (max-width: 640px) {
+    body { padding: 12px; }
+    .card { width: 100%; max-width: 384px; }
+    .panels { flex-direction: column; align-items: center; }
+    .panel { flex: 0 0 auto; width: 100%; max-width: 340px; height: 190px; }
+  }
+  body.embed { padding: 0; min-height: 0; display: block; }
+  body.embed .card { width: 678px; height: 226px; padding: 16px 22px 20px;
+    border-radius: 0; box-shadow: none; max-width: none; }
+  body.embed .panels { flex-wrap: nowrap; justify-content: flex-start; }
+  body.embed .panel { flex: 0 0 310px; width: 310px; max-width: none; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="panels" id="stage">
+      <section class="panel before">
+        <h2>Before</h2><p>四種樣式</p>
+        <div class="stage"><div class="actions">
+          <button class="btn edit">Edit</button>
+          <button class="btn share">Share</button>
+          <button class="btn copy">Copy<span class="underline"></span></button>
+          <button class="btn archive">Archive</button>
+        </div></div>
+      </section>
+      <section class="panel after">
+        <h2>After</h2><p>視覺統一</p>
+        <div class="stage"><div class="actions">
+          <button class="btn edit anim">Edit</button>
+          <button class="btn share anim">Share</button>
+          <button class="btn copy anim">Copy<span class="underline anim"></span></button>
+          <button class="btn archive anim">Archive</button>
+        </div></div>
+      </section>
+    </div>
+  </div>
+  <script>
+    const q = new URLSearchParams(location.search);
+    if (q.has('embed')) document.body.classList.add('embed');
+    const stage = document.getElementById('stage');
+    stage.classList.add('run');
+    if (q.has('t')) {
+      const t = Number(q.get('t'));
+      if (Number.isFinite(t) && t >= 0) {
+        document.querySelectorAll('.anim').forEach(el => {
+          el.style.animationDelay = `${-t}ms`;
+          el.style.animationPlayState = q.has('pause') ? 'paused' : 'running';
+        });
+      }
+    }
+  </script>
+</body>
+</html>

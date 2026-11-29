@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frequency of Use — 用越多次,越不該有動畫</title>
+<style>
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center;
+    background: #F5F4EF; font-family: system-ui, -apple-system, sans-serif;
+  }
+  .card {
+    position: relative;
+    background: #fff; border-radius: 16px; padding: 16px 22px 20px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.4);
+  }
+  .panels { display: flex; gap: 14px; }
+  .panel { width: 310px; height: 190px; border-radius: 10px; position: relative; overflow: hidden;
+    background: #F5F4EF;
+    background-image: radial-gradient(#E3E1D6 1px, transparent 1px);
+    background-size: 12px 12px; }
+  .panel h2 { margin: 12px 14px 0; font-size: 14px; color: #1c1c1c; }
+  .panel p  { margin: 2px 14px 0; font-size: 11px; color: #6B6759; }
+  .palette {
+    position: absolute; left: 20px; right: 20px; top: 44%; translate: 0 -50%;
+    background: #fff; border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,.12);
+    padding: 10px; opacity: 0;
+  }
+  .search {
+    height: 32px; border-radius: 7px; background: #F5F4EF;
+    display: flex; align-items: center; gap: 6px; padding: 0 8px;
+    color: #6B6759; font-size: 12px; margin-bottom: 7px;
+  }
+  .item {
+    display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px;
+    font-size: 12.5px; color: #1c1c1c;
+  }
+  .item .dot { width: 8px; height: 8px; border-radius: 3px; flex: none; }
+  .item .k { margin-left: auto; font-size: 11px; color: #B9B7AC; font-family: ui-monospace, monospace; }
+  .opencount {
+    position: absolute; left: 20px; bottom: 8px;
+    font-family: ui-monospace, monospace; font-size: 10.5px; color: #6B6759;
+    display: grid;
+  }
+  .opencount span { grid-area: 1 / 1; }
+
+  /* 1600ms 循環 = 兩次開啟:0% 開啟1 → 42% 用 → 50% 收合 → 58% 開啟2 → 88% 用 → 96% 收合
+     Before:開啟 1 項目階梯進場(--ph 0/70/140/210/280),開啟 2 每顆項目各自淡出→淡入(延遲 800ms+--ph,
+     交接點兩側都是 opacity 1,無硬跳)= 每次開啟都繳稅
+     After:兩次開啟都瞬間(48/51ms 快淡入,項目無動畫) */
+  .run .palette.before.anim { animation: openB 1600ms infinite; }
+  .run .palette.instant.anim { animation: openA 1600ms infinite; }
+  .run .item.stag.anim {
+    animation: itemIn 1600ms var(--ph, 0ms) infinite,
+               itemIn2 1600ms calc(800ms + var(--ph, 0ms)) infinite;
+  }
+  @keyframes openB {
+    0%           { opacity: 0; }
+    8%, 42%      { opacity: 1; }
+    50%          { opacity: 0; }
+    58%, 88%     { opacity: 1; }
+    96%, 100%    { opacity: 0; }
+  }
+  @keyframes openA {
+    0%           { opacity: 0; }
+    3%, 42%      { opacity: 1; }
+    48%          { opacity: 0; }
+    51%, 88%     { opacity: 1; }
+    96%, 100%    { opacity: 0; }
+  }
+  @keyframes itemIn {
+    0%           { opacity: 0; transform: translateY(8px); }
+    7%, 100%     { opacity: 1; transform: translateY(0); }
+  }
+  /* 開啟 2 的個別淡出→淡入:0%/3% 都是 op1,與 itemIn 的 hold 值相同 → 交接無跳動 */
+  @keyframes itemIn2 {
+    0%, 3%       { opacity: 1; }
+    6%           { opacity: 0; }
+    12%, 100%    { opacity: 1; }
+  }
+  /* 計數章:50% 交換 open 1 ↔ open 2,讓「反覆開啟」可數 */
+  .run .opencount .o1.anim { animation: o1swap 1600ms infinite steps(1); }
+  .run .opencount .o2.anim { animation: o2swap 1600ms infinite steps(1); }
+  @keyframes o1swap { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+  @keyframes o2swap { 0%, 49% { opacity: 0; } 50%, 100% { opacity: 1; } }
+
+
+/* Phase 3 — narrow standalone only; no effect on embed or desktop. */
+html.legacy-mobile body { box-sizing: border-box; padding: 8px; grid-template-columns: minmax(0, 1fr); }
+html.legacy-mobile .card { width: max-content; }
+html.legacy-mobile .panels { flex-direction: column; }
+html.legacy-mobile .pose-legend { display: block; }
+.pose-legend { display: none; }
+
+/* V07 pilot: reserve a vertical slot for the command palette.
+   Scope to the existing #15 sample. Do not alter animation selectors or keyframes. */
+.palette {
+  top: 48px;
+  translate: none;
+  padding: 4px 8px;
+}
+.search {
+  height: 20px;
+  margin-bottom: 3px;
+  font-size: 11px;
+}
+.item {
+  box-sizing: border-box;
+  height: 16px;
+  padding: 0 8px;
+  font-size: 11px;
+  line-height: 16px;
+}
+.item .dot { width: 7px; height: 7px; }
+.item .k { font-size: 10px; }
+
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="panels" id="stage">
+      <section class="panel">
+        <h2>Before</h2><p>Animated every time</p>
+        <div class="palette before anim">
+          <div class="search"><svg viewBox="0 0 24 24" width="12" height="12"><path d="M21 21l-4.3-4.3M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0z" fill="none" stroke="#6B6759" stroke-width="2"/></svg>Search...</div>
+          <div class="item stag anim" style="--ph:0ms"><span class="dot" style="background:#F6B387"></span>New file<span class="k">⌘N</span></div>
+          <div class="item stag anim" style="--ph:70ms"><span class="dot" style="background:#AFC9E9"></span>Open recent<span class="k">⌘O</span></div>
+          <div class="item stag anim" style="--ph:140ms"><span class="dot" style="background:#C4C489"></span>Search docs<span class="k">⌘D</span></div>
+          <div class="item stag anim" style="--ph:210ms"><span class="dot" style="background:#A6C6B0"></span>Settings<span class="k">⌘,</span></div>
+          <div class="item stag anim" style="--ph:280ms"><span class="dot" style="background:#E5A9B8"></span>Toggle theme<span class="k">⌘T</span></div>
+        </div>
+        <div class="opencount"><span class="o1 anim">open 1</span><span class="o2 anim">open 2</span></div>
+      </section>
+      <section class="panel">
+        <h2>After</h2><p>Instant</p>
+        <div class="palette instant anim">
+          <div class="search"><svg viewBox="0 0 24 24" width="12" height="12"><path d="M21 21l-4.3-4.3M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0z" fill="none" stroke="#6B6759" stroke-width="2"/></svg>Search...</div>
+          <div class="item"><span class="dot" style="background:#F6B387"></span>New file<span class="k">⌘N</span></div>
+          <div class="item"><span class="dot" style="background:#AFC9E9"></span>Open recent<span class="k">⌘O</span></div>
+          <div class="item"><span class="dot" style="background:#C4C489"></span>Search docs<span class="k">⌘D</span></div>
+          <div class="item"><span class="dot" style="background:#A6C6B0"></span>Settings<span class="k">⌘,</span></div>
+          <div class="item"><span class="dot" style="background:#E5A9B8"></span>Toggle theme<span class="k">⌘T</span></div>
+        </div>
+        <div class="opencount"><span class="o1 anim">open 1</span><span class="o2 anim">open 2</span></div>
+      </section>
+    </div>
+  </div>
+  <script>
+    const stage = document.getElementById('stage');
+    function run() {
+      stage.classList.remove('run');
+      void stage.offsetWidth;
+      stage.classList.add('run');
+    }
+    run();
+
+    const q = new URLSearchParams(location.search);
+    if (q.has('t')) {
+      const delay = -Number(q.get('t'));
+      const paused = q.has('pause') ? 'paused' : 'running';
+      document.querySelectorAll('.anim').forEach(el => {
+        el.style.animationDelay = `calc(${delay}ms + var(--ph, 0ms))`;
+        el.style.animationPlayState = paused;
+      });
+      // item 有兩段動畫(第二段延遲 +800ms),凍結時也要補第二個 delay 值
+      document.querySelectorAll('.item.stag.anim').forEach(el => {
+        el.style.animationDelay = `calc(${delay}ms + var(--ph, 0ms)), calc(${delay}ms + var(--ph, 0ms) + 800ms)`;
+      });
+    }
+  </script>
+
+<script>
+/* Phase 3 — narrow standalone fit; embed and desktop keep original geometry. */
+(() => {
+  const params = new URLSearchParams(location.search);
+  if (params.get('embed') === '1') return;
+  const card = document.querySelector('.card');
+  if (!card) return;
+  const root = document.documentElement;
+  const narrow = matchMedia('(max-width: 677px)');
+  const single = document.querySelectorAll('.panel').length === 1;
+  const naturalWidth = single ? 678 : 354;
+  function fitLegacyMobile() {
+    root.classList.toggle('legacy-mobile', narrow.matches);
+    if (!narrow.matches) { card.style.removeProperty('zoom'); return; }
+    const available = root.clientWidth - 16;
+    if (available <= 0) return;
+    card.style.zoom = String(Math.min(1, available / naturalWidth));
+  }
+  window.addEventListener('resize', fitLegacyMobile);
+  fitLegacyMobile();
+})();
+</script>
+</body>
+</html>

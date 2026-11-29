@@ -1,0 +1,36 @@
+'use strict';
+const assert = require('node:assert/strict');
+const g = require('../gallery-core.js');
+const s = {id:'law-of-pragnanz',nm:'Law of Prägnanz — 簡潔法則',cat:'law',topic:'visual-clarity',tags:['chart','simplification'],keywords:['design-law'],ds:'簡化圖表',use:'適合報表',number:26,profile:'standard',cycleMs:1800,previewTimeMs:760};
+const old = {...s,id:'old',profile:'legacy',cycleMs:null,previewTimeMs:null};
+const tagLabels = {chart:'圖表', simplification:'簡化資訊'};
+let n=0; function test(name, fn){fn();n++;console.log('PASS '+name)}
+const conditions={visible:true,included:true,foreground:true,modalOpen:false,reduced:false};
+const url=(id,extra='')=>`samples/${id}/index.html?embed=1&v=1${extra}`;
+for(const q of ['Pragnanz','PRÄGNANZ','圖表','報表 chart','law-of-pragnanz','  #26  ','資訊與視覺']) test(`match ${q}`,()=>assert(g.matches(s,q,'all','資訊與視覺','',tagLabels)));
+for(const q of ['xyz','chart nonexistent','25']) test(`no match ${q}`,()=>assert(!g.matches(s,q,'all','資訊與視覺','',tagLabels)));
+test('topic AND query',()=>assert(!g.matches(s,'chart','motion-basics','動效基礎','',tagLabels)));
+test('empty query',()=>assert(g.matches(s,'','visual-clarity')));
+test('tag exact filter',()=>assert(g.matches(s,'','all','','chart',tagLabels)&&!g.matches(s,'','all','','button',tagLabels)));
+test('topic AND tag',()=>assert(g.matches(s,'','visual-clarity','','chart',tagLabels)&&!g.matches(s,'','interaction','','chart',tagLabels)));
+test('valid preview',()=>assert(g.hasPreview(s)&&!g.hasPreview(old)));
+test('active visible frame',()=>assert.equal(g.previewMode(s,conditions),'live'));
+for(const [k,v] of Object.entries({visible:false,included:false,foreground:false,modalOpen:true}))test(`suspend ${k}`,()=>assert.equal(g.previewMode(s,{...conditions,[k]:v}),'off'));
+test('reduced standard still',()=>assert.equal(g.previewMode(s,{...conditions,reduced:true}),'still'));
+test('reduced legacy off',()=>assert.equal(g.previewMode(old,{...conditions,reduced:true}),'off'));
+test('still URL',()=>assert.equal(g.frameURL(s,'still',url),url(s.id,'&t=760&pause=1')));
+test('seek zero valid',()=>assert.equal(g.frameURL(s,'still',url,0),url(s.id,'&t=0&pause=1')));
+test('unknown time rejected',()=>assert.throws(()=>g.frameURL(old,'still',url)));
+test('cycle boundary rejected',()=>assert.throws(()=>g.frameURL(s,'still',url,1800)));
+test('off URL',()=>assert.equal(g.frameURL(s,'off',url),'about:blank'));
+test('no repeated navigation',()=>{let src=null, writes=0;const f={dataset:{},getAttribute:()=>src,setAttribute:(k,v)=>{src=v;writes++}};g.setFrame(f,s,'live',url);g.setFrame(f,s,'live',url);assert.equal(writes,1);g.setFrame(f,s,'off',url);assert.equal(writes,2);assert.equal(f.dataset.previewMode,'off');});
+test('copy feedback race updates label only',()=>{const classes=new Set();const label={textContent:''};const button={classList:{remove:k=>classes.delete(k),toggle:(k,v)=>v?classes.add(k):classes.delete(k)},querySelector:()=>label};let tasks=[];const f=g.copyFeedback(button,{schedule:fn=>(tasks.push(fn),tasks.length),cancel:()=>{}});const a=f.begin();assert(f.finish(a,true));const b=f.begin();assert(!f.finish(a,false));assert(f.finish(b,true));tasks[0]();assert.equal(label.textContent,'已複製');f.invalidate();tasks[1]();assert.equal(label.textContent,'複製 AI 指令');assert(!classes.has('done'));});
+// static samples
+const st = {id:'x',nm:'X',cat:'detail',topic:'interaction',tags:['a','b'],keywords:[],ds:'d',use:'u',number:56,profile:'standard',kind:'static',cycleMs:null,previewTimeMs:0,checkTimes:[0,1,1000]};
+test('static isStatic',()=>assert(g.isStatic(st)&&!g.isStatic(s)));
+test('static hasPreview false',()=>assert(!g.hasPreview(st)));
+test('static reduced visible -> live',()=>assert.equal(g.previewMode(st,{visible:true,included:true,foreground:true,modalOpen:false,reduced:true}),'live'));
+test('static normal visible -> live',()=>assert.equal(g.previewMode(st,{visible:true,included:true,foreground:true,modalOpen:false,reduced:false}),'live'));
+for(const [k,v] of Object.entries({visible:false,included:false,foreground:false,modalOpen:true}))test(`static suspend ${k}`,()=>assert.equal(g.previewMode(st,{...conditions,[k]:v}),'off'));
+test('static still URL rejected',()=>assert.throws(()=>g.frameURL(st,'still',url)));
+console.log(`${n}/${n} helper checks (synthetic fixture; not full Gallery)`);
