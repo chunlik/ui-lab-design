@@ -1,0 +1,19 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  node-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Node checks
+        run: node tools/registry-tools.cjs check && node tools/agent-briefs.cjs check && node tools/knowledge.test.cjs && node tools/site-probe.test.cjs && node tools/gallery-core.test.cjs && node tools/agent-briefs.test.cjs && node tools/skill.test.cjs
