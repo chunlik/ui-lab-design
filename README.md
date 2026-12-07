@@ -17,10 +17,10 @@ You do not need to name a mode: the Skill automatically selects **Proactive Audi
 1. **Ask your coding agent** — paste a prompt like:
 
    ```text
-   Clone or pull ui-lab-design, run `node tools/build-skill.cjs <temp-directory>` from it, verify the built bundle with `node scripts/knowledge.cjs check`, then install or replace the full bundle — never copy SKILL.md alone — into my chosen skill directory (.agents/skills/ui-lab/, .claude/skills/ui-lab/, or .opencode/skills/ui-lab/).
+   Clone or pull ui-lab-design, create a new, non-existent subfolder outside the repository as the build target (on POSIX, e.g. `OUT=$(mktemp -d)` and use `$OUT/ui-lab` as `<new-external-dir>/ui-lab`; on other shells use an equivalent unique temp folder plus `/ui-lab`), run `node tools/build-skill.cjs <new-external-dir>/ui-lab` from the ui-lab-design root, verify the built bundle with `node <new-external-dir>/ui-lab/scripts/knowledge.cjs check` (or run `node scripts/knowledge.cjs check` from inside the built bundle directory), then install or replace the full bundle — never copy SKILL.md alone — into my chosen skill directory (.agents/skills/ui-lab/, .claude/skills/ui-lab/, or .opencode/skills/ui-lab/).
    ```
 
-2. **Manual build & install** — follow [installation and usage](docs/UI-LAB-SKILL.md) for the full OS-specific PowerShell / bash steps: build with `node tools/knowledge.cjs check` and `node tools/build-skill.cjs <new-external-output-directory>`, verify the bundle, then install the complete bundle (not only `SKILL.md`) into your agent's supported `ui-lab/` skill directory.
+2. **Manual build & install** — follow [installation and usage](docs/UI-LAB-SKILL.md) for the build and installation steps: from the source root run `node tools/knowledge.cjs check` and `node tools/build-skill.cjs <new-external-dir>/ui-lab`, where `<new-external-dir>/ui-lab` is a new, non-existent folder outside the source checkout (its parent must exist), verify the built bundle with `node <new-external-dir>/ui-lab/scripts/knowledge.cjs check`, then install the complete bundle (not only `SKILL.md`) into your agent's supported `ui-lab/` skill directory.
 
 ## Build and verify locally
 
