@@ -1,6 +1,6 @@
 ---
 name: ui-lab
-description: Review real product UI, UX, motion and interaction; use for audits, focused refinements and comparisons. Review first; change only with explicit approval.
+description: Review real product UI, UX, motion and interaction, or proactively identify what can be improved in an app or website; automatically chooses Focused Review for specific issues or Proactive Audit for broad/open-ended UI advice. Review first; change only with explicit approval.
 ---
 
 # UI-Lab
@@ -13,8 +13,9 @@ Inspect target, implementation, intent; reproduce/capture if possible. Identify 
 
 - Outside allowed scope: OUT_OF_SCOPE; no proposal.
 - Critical evidence missing: Evidence → NEED_EVIDENCE; request smallest useful capture/test, not a speculative fix. Static visual findings require an actual screenshot; temporal claims require a recording or directly observed runtime sequence. Source supplements visual evidence. Apply this only after the scope check, and route other issues independently. See [evidence](references/workflows/evidence.md).
-- Focused Review (default for narrow/specific requests): Defect Mode; stay strictly scoped to the requested region/state/claim. No opportunistic audit.
-- Proactive Audit Mode (broad UI/UX reviews or "what can be better" requests): follow [proactive audit](references/workflows/proactive-audit.md); observe and inventory the actual target first, then prioritize worthwhile independent opportunities.
+- Never require the user to name a mode; infer it from the request:
+  - **Proactive Audit (auto-selected for broad/open-ended requests** such as "review this UI/app/website", "what can be better?", "how can I improve this page?", or "audit this"): follow [proactive audit](references/workflows/proactive-audit.md) (observe and inventory components first, run `checklist` discovery, prioritize top 3–5 high-leverage opportunities).
+  - **Focused Review (auto-selected for narrow/specific requests** naming a specific bug, defect, or single component change): stay strictly scoped to that region/state/claim; no opportunistic audit.
 - Multiple requested issues/broad audit: Audit; inspect once, prioritize worthwhile independent opportunities within scope; stable IDs, route each separately, list deferred items. Default two or three when justified, never a quota or cap. No opportunistic audit. See [audit](references/workflows/audit.md) and, for broad/proactive requests, [proactive audit](references/workflows/proactive-audit.md).
 - Sufficient evidence, no unresolved tradeoff and no explicit reference request: Quick → CHANGE or NO_CHANGE. No forced search or reference.
 - Relevant unresolved tradeoff or explicit principle comparison: Knowledge; use [knowledge workflow](references/workflows/knowledge.md).

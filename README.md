@@ -10,6 +10,18 @@ Open [index.html](index.html) directly in your browser, or serve the directory o
 
 See [installation and usage](docs/UI-LAB-SKILL.md). The Skill works with your existing agent; it does not start a model or require an API key. Read the actual product first. One Issue · One Comparison · One Decision. Do not edit product code without approval of the specific change. NO_MATCH, NO_CHANGE and NEED_EVIDENCE are valid results.
 
+You do not need to name a mode: the Skill automatically selects **Proactive Audit** for open-ended requests such as "what can be better?" or "review this UI", and **Focused Review** for a specific bug, defect, or single-component request.
+
+### Install or update — two ways
+
+1. **Ask your coding agent** — paste a prompt like:
+
+   ```text
+   Clone or pull ui-lab-design, run `node tools/build-skill.cjs <temp-directory>` from it, verify the built bundle with `node scripts/knowledge.cjs check`, then install or replace the full bundle — never copy SKILL.md alone — into my chosen skill directory (.agents/skills/ui-lab/, .claude/skills/ui-lab/, or .opencode/skills/ui-lab/).
+   ```
+
+2. **Manual build & install** — follow [installation and usage](docs/UI-LAB-SKILL.md) for the full OS-specific PowerShell / bash steps: build with `node tools/knowledge.cjs check` and `node tools/build-skill.cjs <new-external-output-directory>`, verify the bundle, then install the complete bundle (not only `SKILL.md`) into your agent's supported `ui-lab/` skill directory.
+
 ## Build and verify locally
 
 Node.js 18+ and Git are required for building from a committed snapshot; no dependency installation is required. From the source root:
@@ -25,6 +37,8 @@ node tools/build-skill.cjs <new-external-output-directory>
 ```
 
 When intentionally updating a specification or demo, regenerate `node tools/agent-briefs.cjs generate` and `node tools/registry-tools.cjs generate`, review and commit the actual source before building. Historical private Git objects are not needed. The generated Skill verifies its own manifest and files without Git.
+
+`node tools/knowledge.cjs checklist --list` lists the component, tag, topic, and intent dimensions used for checklist discovery before a component-scoped query. `node tools/site-probe.cjs <url-or-html>` is an optional Playwright DOM/CSS heuristic probe, not a pass/fail certification; if Playwright/Chromium is not installed, set `CHROME_PATH` or install `playwright-core` into `.tmp/pw`.
 
 ## Limitations and rights
 
