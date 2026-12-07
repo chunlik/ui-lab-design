@@ -2,7 +2,7 @@
 
 [English](README.md) · **繁體中文**
 
-本機優先（local-first）的設計、動態效果與互動參考函式庫，適用於開發者與既有的 coding agent。探索 102 組可直接執行的比較（74 組動態、28 組靜態），閱讀對應規格，或使用可攜式 Skill 來審查真實產品。
+本機優先（local-first）的設計、動態效果與互動參考函式庫，適用於開發者與既有的 coding agent。探索可直接執行的動態與靜態比較（最新清單與數量請見 [samples/INDEX.md](samples/INDEX.md)），閱讀對應規格，或使用可攜式 Skill 來審查真實產品。
 
 ## 探索
 

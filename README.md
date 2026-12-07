@@ -2,7 +2,7 @@
 
 **English** · [繁體中文](README.zh-TW.md)
 
-A local-first design, motion and interaction reference library for developers and existing coding agents. Explore 102 executable comparisons (74 motion, 28 static), read the corresponding specifications, or use the portable Skill to review a real product.
+A local-first design, motion and interaction reference library for developers and existing coding agents. Explore executable motion and static comparisons (see [samples/INDEX.md](samples/INDEX.md) for the live catalog and counts), read the corresponding specifications, or use the portable Skill to review a real product.
 
 ## Explore
 
