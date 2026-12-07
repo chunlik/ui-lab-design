@@ -12,7 +12,7 @@ node tools/skill.test.cjs
 node tools/build-skill.cjs <new-external-output-directory>
 ```
 
-The parent directory must exist. The output must be new and outside the source checkout. The builder validates actual committed corpus bytes and creates a deterministic 240-file bundle including LICENSE, ATTRIBUTION.md and THIRD_PARTY_NOTICES.md. Manifest source identity is the actual committed snapshot; no private historical objects are needed.
+The parent directory must exist. The output must be new and outside the source checkout. The builder validates actual committed corpus bytes and creates a deterministic 241-file bundle including LICENSE, ATTRIBUTION.md and THIRD_PARTY_NOTICES.md. Manifest source identity is the actual committed snapshot; no private historical objects are needed.
 
 ## Use without installation (recommended)
 

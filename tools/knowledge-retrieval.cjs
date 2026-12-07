@@ -37,7 +37,43 @@ function index(reg,briefs,tax,aliases,refs,{useAliases=true}={}){
  scored.sort((a,b)=>b.score-a.score||a.number-b.number);if(!scored.length)return response('NO_MATCH',[]);
  // Keep weak tails out. Ambiguous means multiple close-scoring lexical references, not confidence.
  scored=scored.filter(x=>x.score>=scored[0].score*.48);return response(scored.length>1&&scored[1].score>=scored[0].score*.8?'AMBIGUOUS':'CANDIDATES',scored.slice(0,limit));}
- return {search,count:docs.length};
+ const derivedIntents=[...new Set(docs.map(d=>d.b.intent).filter(Boolean))].sort(cmp);
+ function listDimensions(){
+  const tagCount=id=>docs.reduce((n,d)=>n+((d.r.tags||[]).includes(id)?1:0),0);
+  const fromTags=group=>Object.keys(tax.TAGS).filter(id=>tax.TAGS[id]?.group===group).sort(cmp).map(id=>({id,label:tax.TAGS[id]?.label,count:tagCount(id)}));
+  const topics=Object.keys(tax.TOPICS).sort(cmp).map(id=>({id,label:tax.TOPICS[id]?.label,order:tax.TOPICS[id]?.order,count:docs.reduce((n,d)=>n+(d.r.topic===id?1:0),0)}));
+  const intents=derivedIntents.map(id=>({id,count:docs.reduce((n,d)=>n+(d.b.intent===id?1:0),0)}));
+  return {components:fromTags('component'),behaviors:fromTags('behavior'),topics,intents};
+ }
+ function checklist(opts={}){
+  if(!opts||typeof opts!=='object'||Array.isArray(opts))throw Error('Checklist options must be an object');
+  const allowed=new Set(['component','components','tag','tags','topic','topics','intent','intents','limit']);
+  for(const k of Object.keys(opts))if(!allowed.has(k))throw Error('Unknown checklist option: '+k);
+  const limit=opts.limit===undefined?10:opts.limit;
+  if(!Number.isInteger(limit)||limit<1||limit>25)throw Error('Limit must be an integer 1..25');
+  const normMap=ids=>{const m=new Map;for(const id of ids)m.set(norm(id),id);return m;};
+  const tagMap=normMap(Object.keys(tax.TAGS)),topicMap=normMap(Object.keys(tax.TOPICS)),intentMap=normMap(derivedIntents);
+  const values=(...keys)=>{const out=[];for(const k of keys){const v=opts[k];if(v===undefined)continue;for(const x of(Array.isArray(v)?v:[v])){if(typeof x!=='string'||!x.trim())throw Error('Invalid checklist filter value for '+keys[0]);out.push(x.trim());}}return out;};
+  const canon=(raw,map,kind)=>{const id=map.get(norm(raw));if(!id)throw Error('Unknown '+kind+': '+raw);return id;};
+  const compRaw=values('component','components'),tagRaw=values('tag','tags'),topicRaw=values('topic','topics'),intentRaw=values('intent','intents');
+  if(!compRaw.length&&!tagRaw.length&&!topicRaw.length&&!intentRaw.length)throw Error('Checklist requires at least one filter: component, tag, topic, or intent');
+  const components=[...new Set(compRaw.map(v=>{const id=canon(v,tagMap,'component');if(tax.TAGS[id]?.group!=='component')throw Error('Unknown component: '+v+' is not a component tag');return id;}))].sort(cmp);
+  const tags=[...new Set(tagRaw.map(v=>canon(v,tagMap,'tag')))].sort(cmp);
+  const topics=[...new Set(topicRaw.map(v=>canon(v,topicMap,'topic')))].sort(cmp);
+  const intents=[...new Set(intentRaw.map(v=>canon(v,intentMap,'intent')))].sort(cmp);
+  const matchedCount=d=>{let n=0;const tagsOf=d.r.tags||[];
+   if(components.length){const h=components.filter(id=>tagsOf.includes(id));if(!h.length)return -1;n+=h.length;}
+   if(tags.length){const h=tags.filter(id=>tagsOf.includes(id));if(!h.length)return -1;n+=h.length;}
+   if(topics.length){if(!topics.includes(d.r.topic))return -1;n+=1;}
+   if(intents.length){if(!intents.includes(d.b.intent))return -1;n+=1;}
+   return n;};
+  const matched=docs.map(d=>({d,n:matchedCount(d)})).filter(x=>x.n>=0);
+  matched.sort((a,b)=>b.n-a.n||a.d.r.number-b.d.r.number);
+  const totalMatched=matched.length;
+  const items=matched.slice(0,limit).map(({d})=>({number:d.r.number,id:d.r.id,title:d.r.nm,intent:d.b.intent,kind:d.b.kind||d.r.kind||'motion',topic:d.r.topic,tags:[...(d.r.tags||[])],problem:d.b.fields.Problem,applyAvoid:d.b.fields['Apply / Avoid'],acceptance:d.b.fields.Acceptance??'',specPath:`samples/${d.r.id}/README.md`,demoPath:`samples/${d.r.id}/index.html`,specBlob:d.ref.specBlob,demoBlob:d.ref.demoBlob}));
+  return {scope:'checklist_discovery',applicability:'NOT_ASSESSED',filters:{components,tags,topics,intents},totalMatched,truncated:totalMatched>items.length,notice:'Checklist candidates are discovery-only prompts for inspecting the actual UI. Read full spec including Apply / Avoid before recommending or editing.',items};
+ }
+ return {search,count:docs.length,checklist,listDimensions};
 }
 const api={index,terms,norm};if(typeof module==='object'&&module.exports)module.exports=api;else root.UI_LAB_RETRIEVAL=api;
 })(globalThis);

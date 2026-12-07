@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),cp=require('node:child_process'),assert=require('node:assert/strict');
-const {build}=require('./build-skill.cjs'),{walk,sha,blob,verify,load,compactResult,WORKFLOWS,TEMPLATES}=require('./skill-template/knowledge.cjs');
+const {build}=require('./build-skill.cjs'),{walk,sha,blob,verify,load,compactResult,compactChecklist,WORKFLOWS,TEMPLATES}=require('./skill-template/knowledge.cjs');
 const root=path.resolve(__dirname,'..');
 const NOTICES=['LICENSE','ATTRIBUTION.md','THIRD_PARTY_NOTICES.md'];
 function exercise(root,exporter=build){
@@ -27,12 +27,17 @@ function exercise(root,exporter=build){
  for(const q of queries){c=cli('query',q,'--compact');assert.equal(c.status,0,c.stderr);const parsed=JSON.parse(c.stdout);assert.equal(parsed.format,'compact-v1');assert.deepEqual(parsed,compactResult(full.engine.search(q)));cliPositive++;}
  c=cli('query',queries[0],'--no-aliases','--compact');assert.equal(c.status,0,c.stderr);assert.deepEqual(JSON.parse(c.stdout),compactResult(basic.engine.search(queries[0])));cliPositive++;
  c=cli('read-spec','persistent-field-labels');assert.equal(c.status,0,c.stderr);assert.equal(c.stdout,fs.readFileSync(path.join(a,'references/samples/persistent-field-labels/README.md'),'utf8'));cliPositive++;
- let cliNegative=0;for(const args of [['query','x','--limit','6'],['read-spec','../x'],['query','x','--compact','--compact']]){c=cli(...args);assert.equal(c.status,1,args.join(' '));assert.equal(c.stdout,'');cliNegative++;}
+ assert(walk(a).includes('references/workflows/proactive-audit.md'),'missing proactive-audit workflow');
+ c=cli('checklist','--list');assert.equal(c.status,0,c.stderr);{const parsed=JSON.parse(c.stdout);for(const k of ['components','behaviors','topics','intents'])assert(Array.isArray(parsed[k]),'checklist --list missing '+k);assert.deepEqual(parsed,full.engine.listDimensions());}cliPositive++;
+ c=cli('checklist','--component','form','--limit','5');assert.equal(c.status,0,c.stderr);assert.deepEqual(JSON.parse(c.stdout),full.engine.checklist({component:['form'],limit:5}));cliPositive++;
+ c=cli('checklist','--component','form','--compact');assert.equal(c.status,0,c.stderr);{const parsed=JSON.parse(c.stdout);assert.equal(parsed.format,'compact-v1');assert.equal(parsed.truncated,true);assert.deepEqual(parsed,compactChecklist(full.engine.checklist({component:['form']})));assert.equal(compactChecklist(full.engine.checklist({component:['form']})).truncated,true);}cliPositive++;
+ let cliNegative=0;for(const args of [['query','x','--limit','6'],['read-spec','../x'],['query','x','--compact','--compact'],['checklist'],['checklist','--component','nonexistent'],['checklist','--list','--component','form'],['checklist','--component','form','--compact','--compact'],['checklist','--component','form,'],['checklist','--component','form','--limit','0'],['checklist','--component']]){c=cli(...args);assert.equal(c.status,1,args.join(' '));assert.equal(c.stdout,'');cliNegative++;}
  const negative=[];function test(name,mutate){const p=path.join(parent,'negative-'+name);fs.cpSync(a,p,{recursive:true,errorOnExist:true,force:false});mutate(p);assert.throws(()=>verify(p));negative.push(name);}
  test('tampered',p=>fs.appendFileSync(path.join(p,'references/samples/fade-transition/README.md'),'x'));
  test('missing-notice',p=>fs.unlinkSync(path.join(p,'LICENSE')));
  test('missing',p=>fs.unlinkSync(path.join(p,'references/samples/fade-transition/index.html')));
  test('missing-workflow',p=>fs.unlinkSync(path.join(p,'references/workflows/audit.md')));
+ test('missing-proactive-audit',p=>fs.unlinkSync(path.join(p,'references/workflows/proactive-audit.md')));
  test('missing-template',p=>fs.unlinkSync(path.join(p,'templates/flow.html')));
  const indexPage=walk(a).find(p=>p.startsWith('references/index/'));assert(indexPage,'missing paged index page');
  test('missing-index-page',p=>fs.unlinkSync(path.join(p,indexPage)));
