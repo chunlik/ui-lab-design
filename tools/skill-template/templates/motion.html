@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shared timeline comparison</title><style>
+*{box-sizing:border-box}body{font:16px/1.5 system-ui,sans-serif;background:#f5f5f5;color:#222;margin:0;padding:24px}main{max-width:1000px;margin:auto}.pair{display:grid;grid-template-columns:1fr 1fr;gap:24px}.stage{padding:24px;background:#222;color:#fff}.tabs{display:flex;position:relative;border-bottom:3px solid #777}.tabs span{width:50%;text-align:center;padding:14px}.indicator{position:absolute;left:0;bottom:-3px;width:50%;height:4px;background:#e5b755}.selected{font-weight:700}button{font:inherit;padding:10px 18px;margin-top:20px}button:focus-visible{outline:3px solid #17674e;outline-offset:3px}@media(max-width:600px){body{padding:16px}.pair{grid-template-columns:1fr}}
+</style></head><body><main><h1>Shared timeline comparison</h1><p>Synthetic reconstruction · PENDING · Before and After share content and timing; the proposed difference moves only the indicator. Not an actual product capture.</p><section data-comparison><div class="pair"><section><h2>Reconstructed Before</h2><div data-pane></div></section><section><h2>Proposed After</h2><div data-pane></div></section></div><button type="button" data-play>Pause</button><template><div class="stage"><div class="tabs"><span>Overview</span><span>Insights</span><i class="indicator" aria-hidden="true"></i></div></div></template></section></main><script>
+document.querySelectorAll('[data-comparison]').forEach(root=>{
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)'), panes=[...root.querySelectorAll('[data-pane]')], template=root.querySelector('template'),control=root.querySelector('[data-play]');
+ panes.forEach(p=>p.append(template.content.cloneNode(true)));
+ const clock=root.animate([{opacity:1},{opacity:1}],{duration:4000,iterations:Infinity});let running=!reduced.matches;if(!running){clock.pause();clock.currentTime=0;control.textContent='Play';}
+ let lastReduced=reduced.matches;
+ function syncPreference(){const next=reduced.matches;if(next===lastReduced)return;lastReduced=next;clock.pause();clock.currentTime=0;running=false;control.textContent='Play';}
+ const ease=x=>1-Math.pow(1-Math.max(0,Math.min(1,x)),3);
+ function render(){syncPreference();const t=(Number(clock.currentTime)||0)%4000, selected=t>=800&&t<2800?1:0;
+  panes.forEach((pane,i)=>{const spans=pane.querySelectorAll('.tabs span');spans.forEach((s,j)=>s.classList.toggle('selected',j===selected));let x=selected;if(i===1&&!reduced.matches){x=t<800?0:t<1100?ease((t-800)/300):t<2800?1:t<3100?1-ease((t-2800)/300):0;}pane.querySelector('.indicator').style.transform=`translateX(${x*100}%)`;});requestAnimationFrame(render);}
+ control.addEventListener('click',()=>{syncPreference();running=!running;if(running){clock.play();control.textContent='Pause';}else{clock.pause();control.textContent='Play';}});
+ reduced.addEventListener('change',syncPreference);render();
+});
+</script></body></html>

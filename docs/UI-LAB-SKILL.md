@@ -12,7 +12,7 @@ node tools/skill.test.cjs
 node tools/build-skill.cjs <new-external-output-directory>
 ```
 
-The parent directory must exist. The output must be new and outside the source checkout. The builder validates actual committed corpus bytes and creates a deterministic 216-file bundle including LICENSE, ATTRIBUTION.md and THIRD_PARTY_NOTICES.md. Manifest source identity is the actual committed snapshot; no private historical objects are needed.
+The parent directory must exist. The output must be new and outside the source checkout. The builder validates actual committed corpus bytes and creates a deterministic 240-file bundle including LICENSE, ATTRIBUTION.md and THIRD_PARTY_NOTICES.md. Manifest source identity is the actual committed snapshot; no private historical objects are needed.
 
 ## Use without installation (recommended)
 
@@ -21,6 +21,7 @@ Extract the complete verified Skill bundle to a local directory. From that direc
 ```sh
 node scripts/knowledge.cjs check
 node scripts/knowledge.cjs query "too many cards"
+node scripts/knowledge.cjs query "too many cards" --compact
 node scripts/knowledge.cjs query "太多卡片"
 node scripts/knowledge.cjs read-spec purposeful-containers
 ```
